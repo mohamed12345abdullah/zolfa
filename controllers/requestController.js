@@ -3,7 +3,8 @@ const User = require("../models/user");
 const asyncHandler = require("../utils/asyncHandler");
 const AppError = require("../utils/AppError");
 const sendEmail = require("../utils/sendEmail");
-
+const newRequestEmail=require("../utils/newRequestEmail")
+const remindEmail=require("../utils/remindEmail")
 
 const sendRequest = asyncHandler(async (req, res) => {
     
@@ -72,6 +73,9 @@ const sendRequest = asyncHandler(async (req, res) => {
         });
     }
     
+    const htmlTemp=newRequestEmail(toUserUpdated.name,process.env.BASE_URL)
+    const subject="وصلك طلب جديد على زلفى 💚"
+    sendEmail("mohamed12345abdullah@gmail.com",subject,htmlTemp);
     res.status(201).json({
         success: true,
         message: "Request sent successfully",
@@ -220,10 +224,61 @@ const getRequestsByStatus = asyncHandler(async (req, res) => {
     
 
 
+const testNewReqEmail=asyncHandler(async(req,res)=>{
+    console.log(process.env.BASE_URL);
+    
+    const htmlTemp=newRequestEmail({name:"mohamed",url:process.env.BASE_URL})
+    const subject="وصلك طلب جديد على زلفى 💚"
+    sendEmail({
+        email:"mohamed12345abdullah@gmail.com",
+        subject,
+        html:htmlTemp}
+    );
+
+    res.status(200).json({
+        success:true,
+        messaae:"email is sent successfully"
+    })
+})
+
+
+const remindToReply=asyncHandler(async(req,res)=>{
+const requests = await Request.find({status:'pending'},{to:1})
+    .populate({
+        path: 'to',
+        select: 'email -_id name'
+    }).lean();
+
+
+  
+    requests.forEach(request=>{
+        console.log(request.to.name);
+        
+    const htmlTemp=remindEmail({name:request.to.name,url:process.env.BASE_URL})
+    const subject="وصلك طلب جديد على زلفى 💚"
+    sendEmail({
+        email:request.to.email,
+        subject,
+        html:htmlTemp}
+    );
+    })
+  
+
+
+    
+    
+    res.status(200).json({
+        success:true,
+        data:requests,
+        message:"send emails successfully"
+    })
+})
 
 module.exports = {
     sendRequest,
     updateStatus,
     getRequestsOfUser,
     getRequestsByStatus,
+    testNewReqEmail,
+    remindToReply
 };

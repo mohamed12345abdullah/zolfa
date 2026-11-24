@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Assign Admin Role</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Admin Panel</title>
   <style>
     * {
       box-sizing: border-box;
@@ -12,171 +12,365 @@
       font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
     }
 
-    body {
-      background-color: #0f172a;
-      color: #f8fafc;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
+    :root {
+      --bg: #0b1120;
+      --surface: #161f32;
+      --surface-2: #1d2740;
+      --border: #2a3652;
+      --text: #f1f5f9;
+      --text-dim: #94a3b8;
+      --text-faint: #64748b;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --primary-dim: #3730a3;
+      --danger: #f43f5e;
+      --danger-hover: #fb7185;
+      --danger-dim: #881337;
+      --success: #10b981;
+      --success-dim: #065f46;
+      --radius: 0.85rem;
+      color-scheme: dark;
     }
 
-    .container {
-      width: 100%;
-      max-width: 400px;
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 15% 0%, rgba(99, 102, 241, 0.12), transparent 45%),
+        radial-gradient(circle at 85% 100%, rgba(244, 63, 94, 0.08), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: env(safe-area-inset-top, 0px) 1rem env(safe-area-inset-bottom, 0px);
+    }
+
+    .page {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 2.5rem 0 3rem;
       display: flex;
       flex-direction: column;
-      gap: 1.5rem;
-      margin: auto;
+      gap: 1.75rem;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .brand .dot {
+      width: 0.6rem;
+      height: 0.6rem;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background-color: var(--surface-2);
+      color: var(--text-dim);
+      padding: 0.5rem 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-decoration: none;
+      border-radius: 0.6rem;
+      border: 1px solid var(--border);
+      transition: all 0.2s;
+    }
+
+    .btn-nav:hover {
+      background-color: var(--border);
+      color: var(--text);
+      border-color: var(--primary-dim);
     }
 
     .card {
-      background-color: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 0.75rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
       padding: 1.5rem;
-      width: 100%;
-      max-width: 400px;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.5);
     }
 
     .card-danger {
-      border-color: rgba(244, 63, 94, 0.4);
+      border-color: rgba(244, 63, 94, 0.3);
     }
 
-    .header {
+    .card-header {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid #334155;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
       padding-bottom: 1rem;
-      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
     }
 
-    .header h1 {
-      font-size: 1.25rem;
-      color: #818cf8;
+    .card-header-text h2 {
+      font-size: 1.05rem;
       font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
     }
 
-    .header-danger h1 {
-      color: #fb7185;
+    .card-header-text p {
+      margin-top: 0.2rem;
+      font-size: 0.8rem;
+      color: var(--text-faint);
     }
 
-    .btn-dashboard {
-      background-color: #334155;
-      color: #e2e8f0;
-      padding: 0.4rem 0.8rem;
-      font-size: 0.875rem;
-      text-decoration: none;
-      border-radius: 0.5rem;
-      border: 1px solid #475569;
-      transition: background-color 0.2s;
+    .card-icon {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 0.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      background: rgba(99, 102, 241, 0.12);
+      color: var(--primary-hover);
     }
 
-    .btn-dashboard:hover {
-      background-color: #475569;
+    .card-danger .card-icon {
+      background: rgba(244, 63, 94, 0.12);
+      color: var(--danger-hover);
+    }
+
+    .card-success .card-icon {
+      background: rgba(16, 185, 129, 0.12);
+      color: #34d399;
     }
 
     .form-group {
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.1rem;
     }
 
     label {
       display: block;
-      font-size: 0.875rem;
+      font-size: 0.82rem;
       font-weight: 500;
-      color: #cbd5e1;
-      margin-bottom: 0.5rem;
+      color: var(--text-dim);
+      margin-bottom: 0.4rem;
     }
 
     input[type="text"],
     input[type="password"] {
       width: 100%;
-      padding: 0.625rem 0.875rem;
-      background-color: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 0.5rem;
-      color: #f8fafc;
+      padding: 0.65rem 0.9rem;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      color: var(--text);
       font-size: 0.95rem;
       outline: none;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     input[type="text"]:focus,
     input[type="password"]:focus {
-      border-color: #6366f1;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
     }
 
-    .card-danger input[type="text"]:focus,
-    .card-danger input[type="password"]:focus {
-      border-color: #f43f5e;
+    .card-danger input:focus {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.18);
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .btn-submit,
+    .btn-danger,
+    .btn-remind {
+      width: 100%;
+      padding: 0.7rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 0.6rem;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.05s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+
+    .btn-submit:active,
+    .btn-danger:active,
+    .btn-remind:active {
+      transform: scale(0.99);
     }
 
     .btn-submit {
-      width: 100%;
-      padding: 0.625rem;
-      background-color: #4f46e5;
+      background-color: var(--primary);
       color: #ffffff;
-      font-size: 0.95rem;
-      font-weight: 600;
-      border: none;
-      border-radius: 0.5rem;
-      cursor: pointer;
-      transition: background-color 0.2s;
     }
 
-    .btn-submit:hover {
-      background-color: #6366f1;
-    }
-
-    .btn-submit:disabled {
-      background-color: #334155;
-      cursor: not-allowed;
+    .btn-submit:hover:not(:disabled) {
+      background-color: var(--primary-hover);
     }
 
     .btn-danger {
-      width: 100%;
-      padding: 0.625rem;
-      background-color: #dc2626;
+      background-color: var(--danger);
       color: #ffffff;
-      font-size: 0.95rem;
-      font-weight: 600;
-      border: none;
-      border-radius: 0.5rem;
-      cursor: pointer;
-      transition: background-color 0.2s;
     }
 
-    .btn-danger:hover {
-      background-color: #ef4444;
+    .btn-danger:hover:not(:disabled) {
+      background-color: var(--danger-hover);
     }
 
-    .btn-danger:disabled {
-      background-color: #334155;
-      color: #94a3b8;
+    .btn-remind {
+      background-color: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-remind:hover:not(:disabled) {
+      background-color: #34d399;
+    }
+
+    button:disabled {
+      background-color: var(--surface-2) !important;
+      color: var(--text-faint) !important;
       cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 0.95rem;
+      height: 0.95rem;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
 
     .alert {
       margin-top: 1rem;
-      padding: 0.75rem;
-      border-radius: 0.5rem;
-      font-size: 0.875rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 0.6rem;
+      font-size: 0.85rem;
+      line-height: 1.5;
       display: none;
     }
 
     .alert-success {
-      background-color: rgba(6, 78, 59, 0.8);
-      border: 1px solid rgba(16, 185, 129, 0.5);
+      background-color: rgba(6, 78, 59, 0.5);
+      border: 1px solid rgba(16, 185, 129, 0.4);
       color: #a7f3d0;
     }
 
     .alert-error {
-      background-color: rgba(136, 19, 55, 0.8);
-      border: 1px solid rgba(244, 63, 94, 0.5);
+      background-color: rgba(136, 19, 55, 0.5);
+      border: 1px solid rgba(244, 63, 94, 0.4);
       color: #fecdd3;
+    }
+
+    /* Remind results list */
+    .remind-results {
+      margin-top: 1rem;
+      display: none;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .remind-summary {
+      font-size: 0.85rem;
+      color: #a7f3d0;
+      background-color: rgba(6, 78, 59, 0.4);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 0.6rem;
+      padding: 0.65rem 0.9rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .remind-list {
+      max-height: 260px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding-right: 0.25rem;
+    }
+
+    .remind-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.6rem 0.8rem;
+    }
+
+    .remind-avatar {
+      width: 2.1rem;
+      height: 2.1rem;
+      border-radius: 50%;
+      background: var(--primary-dim);
+      color: #e0e7ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .remind-item-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .remind-item-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .remind-item-email {
+      font-size: 0.78rem;
+      color: var(--text-faint);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      direction: ltr;
+      text-align: left;
     }
 
     /* ===================== Confirmation Modal ===================== */
@@ -197,9 +391,9 @@
     }
 
     .modal {
-      background-color: #1e293b;
-      border: 1px solid rgba(244, 63, 94, 0.6);
-      border-radius: 0.75rem;
+      background-color: var(--surface);
+      border: 1px solid rgba(244, 63, 94, 0.5);
+      border-radius: var(--radius);
       padding: 1.5rem;
       width: 100%;
       max-width: 440px;
@@ -210,11 +404,11 @@
     }
 
     .modal h2 {
-      font-size: 1.15rem;
-      color: #fb7185;
+      font-size: 1.1rem;
+      color: var(--danger-hover);
       margin-bottom: 1rem;
       padding-bottom: 0.75rem;
-      border-bottom: 1px solid #334155;
+      border-bottom: 1px solid var(--border);
     }
 
     .modal p {
@@ -236,20 +430,20 @@
     .modal .phone-box {
       direction: ltr;
       text-align: center;
-      background-color: #0f172a;
-      border: 1px solid #334155;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
       border-radius: 0.5rem;
       padding: 0.5rem;
       font-weight: 700;
       font-size: 1.05rem;
       letter-spacing: 0.05em;
-      color: #f8fafc;
+      color: var(--text);
       margin-bottom: 1rem;
       word-break: break-all;
     }
 
     .modal .confirm-instruction {
-      background-color: rgba(136, 19, 55, 0.35);
+      background-color: rgba(136, 19, 55, 0.3);
       border: 1px solid rgba(244, 63, 94, 0.4);
       border-radius: 0.5rem;
       padding: 0.75rem;
@@ -263,7 +457,7 @@
       direction: ltr;
       unicode-bidi: isolate;
       display: inline-block;
-      background-color: #0f172a;
+      background-color: var(--bg);
       border-radius: 0.35rem;
       padding: 0.05rem 0.5rem;
       font-weight: 700;
@@ -278,7 +472,7 @@
     }
 
     .modal input[type="text"]:focus {
-      border-color: #f43f5e;
+      border-color: var(--danger);
     }
 
     .modal-actions {
@@ -288,7 +482,7 @@
 
     .modal-actions button {
       flex: 1;
-      padding: 0.625rem;
+      padding: 0.65rem;
       font-size: 0.95rem;
       font-weight: 600;
       border-radius: 0.5rem;
@@ -297,13 +491,13 @@
     }
 
     .btn-cancel {
-      background-color: #334155;
+      background-color: var(--surface-2);
       color: #e2e8f0;
-      border: 1px solid #475569;
+      border: 1px solid var(--border);
     }
 
     .btn-cancel:hover {
-      background-color: #475569;
+      background-color: var(--border);
     }
 
     .modal-actions .btn-danger {
@@ -312,17 +506,13 @@
     }
 
     @media (max-width: 480px) {
-      body {
-        padding: 0.75rem;
-        align-items: flex-start;
+      .page {
+        padding: 1.5rem 0 2rem;
+        gap: 1.25rem;
       }
 
       .card {
         padding: 1.25rem;
-      }
-
-      .header h1 {
-        font-size: 1.1rem;
       }
 
       .modal {
@@ -337,53 +527,85 @@
 </head>
 <body>
 
-  <div class="container">
+  <div class="page">
 
-    <!-- Assign Admin Section (unchanged) -->
+    <div class="topbar">
+      <div class="brand"><span class="dot"></span> Admin Panel</div>
+      <div class="nav-links">
+        <a href="/stats.html" class="btn-nav">📊 الإحصائيات</a>
+        <a href="/reviews.html" class="btn-nav">Dashboard &rarr;</a>
+      </div>
+    </div>
+
+    <!-- Assign Admin -->
     <div class="card">
-
-      <div class="header">
-        <h1>statistics</h1>
-        <a href="/stats.html" class="btn-dashboard">الإحصائيات &rarr;</a>
-      </div> 
-      
-      <div class="header">
-        <h1>Assign Admin</h1>
-        <a href="/reviews.html" class="btn-dashboard">Dashboard &rarr;</a>
+      <div class="card-header">
+        <div class="card-header-text">
+          <h2><span class="card-icon">👤</span> Assign Admin</h2>
+          <p>Grant admin access to a user by phone number</p>
+        </div>
       </div>
 
       <form id="assignAdminForm">
         <div class="form-group">
           <label for="phone">Phone Number</label>
-          <input 
-            type="text" 
-            id="phone" 
-            name="phone" 
-            placeholder="e.g. 01000000000" 
+          <input
+            type="text"
+            id="phone"
+            name="phone"
+            placeholder="e.g. 01000000000"
             required
           >
         </div>
 
-        <button type="submit" id="submitBtn" class="btn-submit">Assign Role</button>
+        <button type="submit" id="submitBtn" class="btn-submit">
+          <span class="spinner" id="submitSpinner"></span>
+          <span id="submitBtnText">Assign Role</span>
+        </button>
       </form>
 
       <div id="alertBox" class="alert"></div>
     </div>
 
-    <!-- Delete User Section -->
+    <!-- Remind -->
+    <div class="card card-success">
+      <div class="card-header">
+        <div class="card-header-text">
+          <h2><span class="card-icon">📧</span> Send Reminders</h2>
+          <p>Email everyone with a pending request to take action</p>
+        </div>
+      </div>
+
+      <button type="button" id="remindBtn" class="btn-remind">
+        <span class="spinner" id="remindSpinner"></span>
+        <span id="remindBtnText">Remind Pending Users</span>
+      </button>
+
+      <div id="remindAlertBox" class="alert"></div>
+
+      <div id="remindResults" class="remind-results">
+        <div id="remindSummary" class="remind-summary"></div>
+        <div id="remindList" class="remind-list"></div>
+      </div>
+    </div>
+
+    <!-- Delete User -->
     <div class="card card-danger">
-      <div class="header header-danger">
-        <h1>Delete User</h1>
+      <div class="card-header">
+        <div class="card-header-text">
+          <h2><span class="card-icon">🗑️</span> Delete User</h2>
+          <p>Permanently remove a user account</p>
+        </div>
       </div>
 
       <form id="deleteUserForm">
         <div class="form-group">
           <label for="deletePhone">Phone Number</label>
-          <input 
-            type="text" 
-            id="deletePhone" 
-            name="deletePhone" 
-            placeholder="Phone number of the user to delete" 
+          <input
+            type="text"
+            id="deletePhone"
+            name="deletePhone"
+            placeholder="Phone number of the user to delete"
             autocomplete="off"
             required
           >
@@ -391,11 +613,11 @@
 
         <div class="form-group">
           <label for="managerPassword">Manager Password</label>
-          <input 
-            type="password" 
-            id="managerPassword" 
-            name="managerPassword" 
-            placeholder="Enter your password to confirm" 
+          <input
+            type="password"
+            id="managerPassword"
+            name="managerPassword"
+            placeholder="Enter your password to confirm"
             autocomplete="current-password"
             required
           >
@@ -447,37 +669,39 @@
   </div>
 
   <script>
-    /* ===================== Assign Admin (unchanged) ===================== */
+    /* ===================== Assign Admin (unchanged logic) ===================== */
     const form = document.getElementById('assignAdminForm');
     const phoneInput = document.getElementById('phone');
     const submitBtn = document.getElementById('submitBtn');
+    const submitSpinner = document.getElementById('submitSpinner');
+    const submitBtnText = document.getElementById('submitBtnText');
     const alertBox = document.getElementById('alertBox');
 
-    function showAlert(message, type) {
-      alertBox.textContent = message;
-      alertBox.className = `alert alert-${type}`;
-      alertBox.style.display = 'block';
+    function showAlert(box, message, type) {
+      box.textContent = message;
+      box.className = `alert alert-${type}`;
+      box.style.display = 'block';
     }
 
-    function hideAlert() {
-      alertBox.style.display = 'none';
+    function hideAlert(box) {
+      box.style.display = 'none';
     }
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      hideAlert();
+      hideAlert(alertBox);
 
       const phone = phoneInput.value.trim();
       const token = localStorage.getItem('token');
 
       if (!token) {
-        showAlert('No authentication token found in local storage.', 'error');
+        showAlert(alertBox, 'No authentication token found in local storage.', 'error');
         return;
       }
-      console.log(token);
-      
+
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Processing...';
+      submitSpinner.style.display = 'inline-block';
+      submitBtnText.textContent = 'Processing...';
 
       try {
         const response = await fetch('../api/users/assign-admin', {
@@ -493,24 +717,130 @@
 
         const data = await response.json();
 
+        if (response.status === 401 || response.status === 403) {
+          window.location.href = './login.html';
+          return;
+        }
+
         if (!response.ok) {
           throw new Error(data.message || 'Failed to assign admin role.');
         }
-      if(response.status==401 || response.status==403){
-        window.location.href="./login.html"
-      }
-        showAlert('Admin assigned successfully!', 'success');
+
+        showAlert(alertBox, 'Admin assigned successfully!', 'success');
         phoneInput.value = '';
 
       } catch (err) {
-        showAlert(err.message || 'An error occurred while assigning admin.', 'error');
+        showAlert(alertBox, err.message || 'An error occurred while assigning admin.', 'error');
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Assign Role';
+        submitSpinner.style.display = 'none';
+        submitBtnText.textContent = 'Assign Role';
       }
     });
 
-    /* ========================== Delete User ========================== */
+    /* ========================== Remind ========================== */
+    const remindBtn = document.getElementById('remindBtn');
+    const remindSpinner = document.getElementById('remindSpinner');
+    const remindBtnText = document.getElementById('remindBtnText');
+    const remindAlertBox = document.getElementById('remindAlertBox');
+    const remindResults = document.getElementById('remindResults');
+    const remindSummary = document.getElementById('remindSummary');
+    const remindList = document.getElementById('remindList');
+
+    function initialsOf(name) {
+      if (!name) return '?';
+      const parts = name.trim().split(/\s+/);
+      return parts.slice(0, 2).map(p => p[0]).join('').toUpperCase();
+    }
+
+    function renderRemindResults(list) {
+      remindList.innerHTML = '';
+      list.forEach(item => {
+        const to = item && item.to ? item.to : {};
+        const name = to.name || 'Unknown';
+        const email = to.email || '';
+
+        const row = document.createElement('div');
+        row.className = 'remind-item';
+
+        const avatar = document.createElement('div');
+        avatar.className = 'remind-avatar';
+        avatar.textContent = initialsOf(name);
+
+        const textWrap = document.createElement('div');
+        textWrap.className = 'remind-item-text';
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'remind-item-name';
+        nameEl.textContent = name;
+
+        const emailEl = document.createElement('div');
+        emailEl.className = 'remind-item-email';
+        emailEl.textContent = email;
+
+        textWrap.appendChild(nameEl);
+        textWrap.appendChild(emailEl);
+        row.appendChild(avatar);
+        row.appendChild(textWrap);
+        remindList.appendChild(row);
+      });
+    }
+
+    remindBtn.addEventListener('click', async () => {
+      hideAlert(remindAlertBox);
+      remindResults.style.display = 'none';
+
+      const token = localStorage.getItem('token');
+
+      if (!token) {
+        showAlert(remindAlertBox, 'No authentication token found in local storage.', 'error');
+        return;
+      }
+
+      remindBtn.disabled = true;
+      remindSpinner.style.display = 'inline-block';
+      remindBtnText.textContent = 'Sending...';
+
+      try {
+        const response = await fetch('../api/requests/remind', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (response.status === 401 || response.status === 403) {
+          window.location.href = './login.html';
+          return;
+        }
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || 'Failed to send reminders.');
+        }
+
+        const list = Array.isArray(data.data) ? data.data : [];
+
+        showAlert(remindAlertBox, data.message || 'Reminders sent successfully!', 'success');
+
+        if (list.length > 0) {
+          remindSummary.textContent = `تم إرسال ${list.length} تذكير بنجاح`;
+          renderRemindResults(list);
+          remindResults.style.display = 'flex';
+        }
+
+      } catch (err) {
+        showAlert(remindAlertBox, err.message || 'An error occurred while sending reminders.', 'error');
+      } finally {
+        remindBtn.disabled = false;
+        remindSpinner.style.display = 'none';
+        remindBtnText.textContent = 'Remind Pending Users';
+      }
+    });
+
+    /* ========================== Delete User (unchanged logic) ========================== */
     const CONFIRM_PHRASE = 'Delete This User';
 
     const deleteForm = document.getElementById('deleteUserForm');
@@ -526,16 +856,6 @@
     const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
 
     let pendingPhone = '';
-
-    function showDeleteAlert(message, type) {
-      deleteAlertBox.textContent = message;
-      deleteAlertBox.className = `alert alert-${type}`;
-      deleteAlertBox.style.display = 'block';
-    }
-
-    function hideDeleteAlert() {
-      deleteAlertBox.style.display = 'none';
-    }
 
     function openConfirmModal(phone) {
       pendingPhone = phone;
@@ -560,7 +880,7 @@
       const token = localStorage.getItem('token');
 
       if (!token) {
-        showDeleteAlert('No authentication token found in local storage.', 'error');
+        showAlert(deleteAlertBox, 'No authentication token found in local storage.', 'error');
         return;
       }
 
@@ -579,13 +899,11 @@
           })
         });
 
-        // Unauthorized / forbidden: redirect to login
         if (response.status === 401 || response.status === 403) {
           window.location.href = './login.html';
           return;
         }
 
-        // Safely parse JSON (the response may be empty or not valid JSON)
         let data = null;
         try {
           data = await response.json();
@@ -598,11 +916,11 @@
           throw new Error(backendMessage || 'Failed to delete user.');
         }
 
-        showDeleteAlert('User deleted successfully.', 'success');
+        showAlert(deleteAlertBox, 'User deleted successfully.', 'success');
         deletePhoneInput.value = '';
 
       } catch (err) {
-        showDeleteAlert(err.message || 'An error occurred while deleting the user.', 'error');
+        showAlert(deleteAlertBox, err.message || 'An error occurred while deleting the user.', 'error');
       } finally {
         managerPasswordInput.value = '';
         deleteBtn.disabled = false;
@@ -610,34 +928,30 @@
       }
     }
 
-    // Step 1: validate the form, then open the confirmation modal
     deleteForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      hideDeleteAlert();
+      hideAlert(deleteAlertBox);
 
       const phone = deletePhoneInput.value.trim();
       const password = managerPasswordInput.value;
 
-      // Validation: both fields are required
       if (!phone || !password) {
-        showDeleteAlert('Both phone number and manager password are required.', 'error');
+        showAlert(deleteAlertBox, 'Both phone number and manager password are required.', 'error');
         return;
       }
 
       if (!localStorage.getItem('token')) {
-        showDeleteAlert('No authentication token found in local storage.', 'error');
+        showAlert(deleteAlertBox, 'No authentication token found in local storage.', 'error');
         return;
       }
 
       openConfirmModal(phone);
     });
 
-    // Step 2: enable the confirm button only when the exact phrase is typed
     confirmPhraseInput.addEventListener('input', () => {
       confirmDeleteBtn.disabled = confirmPhraseInput.value.trim() !== CONFIRM_PHRASE;
     });
 
-    // Step 3a: confirm -> close the modal and run the deletion
     confirmDeleteBtn.addEventListener('click', async () => {
       if (confirmPhraseInput.value.trim() !== CONFIRM_PHRASE) {
         return;
@@ -647,7 +961,6 @@
       await performDelete(phone);
     });
 
-    // Step 3b: cancel -> close the modal, nothing is deleted
     confirmCancelBtn.addEventListener('click', closeConfirmModal);
 
     confirmOverlay.addEventListener('click', (e) => {
@@ -662,7 +975,6 @@
       }
     });
 
-    // Pressing Enter inside the phrase box confirms only if the phrase matches
     confirmPhraseInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();

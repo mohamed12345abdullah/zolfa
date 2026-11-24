@@ -9,7 +9,7 @@ const controller = require('../controllers/requestController');
 const {auth} = require('../middlewares/jwt');
 const checkRole = require('../middlewares/checkRole');
 
-
+router.get("/test",controller.testNewReqEmail);
 router.use(auth);
 
 router.post('/send', controller.sendRequest);
@@ -19,7 +19,7 @@ router.post('/send', controller.sendRequest);
 router.patch('/updateStatus', controller.updateStatus);
 router.get('/', controller.getRequestsOfUser);
 router.get('/:status/:page',checkRole('admin','manager'), controller.getRequestsByStatus);
-
+router.post('/remind',checkRole('admin','manager'), controller.remindToReply)
 
 
 // documets for apis : 
