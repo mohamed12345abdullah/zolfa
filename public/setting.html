@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1a5c38">
+  <title>إعدادات حسابي | زلفة</title>
+  <style>
+    :root {
+      font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #17231c;
+      background: #f2f5f3;
+      font-synthesis: none;
+      --green: #1a5c38;
+      --green-dark: #124428;
+      --green-pale: #f0f8f4;
+      --border: #e1e9e4;
+      --muted: #6b7280;
+      --surface: #fff;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; }
+    button, input, select, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, input:focus-visible,
+    select:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(26, 92, 56, .28);
+      outline-offset: 2px;
+    }
+
+    .topbar {
+      min-height: 68px;
+      padding: 12px clamp(16px, 4vw, 48px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      color: #fff;
+      background: linear-gradient(120deg, var(--green-dark), var(--green));
+      box-shadow: 0 2px 10px rgba(18, 68, 40, .16);
+    }
+    .brand { font-size: 1.15rem; font-weight: 800; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .top-link, .logout {
+      border: 1px solid rgba(255,255,255,.32);
+      border-radius: 9px;
+      padding: 8px 13px;
+      color: #fff;
+      background: transparent;
+      text-decoration: none;
+      font-size: .88rem;
+      cursor: pointer;
+    }
+    .top-link:hover, .logout:hover { background: rgba(255,255,255,.12); }
+
+    .layout {
+      width: min(1180px, calc(100% - 32px));
+      margin: 28px auto;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+    .sidebar, .content-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 4px 18px rgba(23, 45, 31, .05);
+    }
+    .sidebar { padding: 20px 14px; position: sticky; top: 20px; }
+    .account-summary { padding: 4px 8px 18px; border-bottom: 1px solid var(--border); }
+    .account-avatar {
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 10px;
+      border-radius: 13px;
+      color: var(--green);
+      background: var(--green-pale);
+      font-size: 1.25rem;
+    }
+    .account-summary strong, .account-summary span { display: block; overflow-wrap: anywhere; }
+    .account-summary strong { font-size: .97rem; }
+    .account-summary span { margin-top: 3px; color: var(--muted); font-size: .8rem; }
+    .side-label {
+      margin: 18px 8px 8px;
+      color: var(--muted);
+      font-size: .75rem;
+      font-weight: 700;
+    }
+    .side-nav { display: grid; gap: 5px; }
+    .side-nav button {
+      width: 100%;
+      min-height: 43px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border: 0;
+      border-radius: 9px;
+      color: #44524a;
+      background: transparent;
+      text-align: right;
+      cursor: pointer;
+      transition: background .15s, color .15s;
+    }
+    .side-nav button:hover { background: #f5f8f6; }
+    .side-nav button.active { color: var(--green); background: var(--green-pale); font-weight: 700; }
+    .side-icon { width: 22px; text-align: center; }
+
+    .main { min-width: 0; }
+    .page-heading { margin: 0 0 16px; }
+    .page-heading h1 { margin: 0; font-size: clamp(1.35rem, 3vw, 1.75rem); }
+    .page-heading p { margin: 5px 0 0; color: var(--muted); font-size: .91rem; }
+    .content-card { min-height: 420px; padding: clamp(18px, 3vw, 30px); }
+    .notice {
+      display: none;
+      margin-bottom: 18px;
+      padding: 11px 14px;
+      border: 1px solid #d5e8dc;
+      border-radius: 9px;
+      color: #1b5b36;
+      background: #f0f8f3;
+      font-size: .9rem;
+    }
+    .notice.visible { display: block; }
+    .notice.error { border-color: #f3d0cc; color: #922f25; background: #fff5f4; }
+    .empty-state { padding: 74px 16px; text-align: center; color: var(--muted); }
+    .empty-state strong { display: block; margin-bottom: 8px; color: #34443a; font-size: 1.08rem; }
+    .empty-state a { color: var(--green); font-weight: 700; }
+    .section-panel { padding-bottom: 24px; }
+    .section-panel + .section-panel { border-top: 1px solid var(--border); padding-top: 24px; }
+    .section-panel[hidden] { display: none; }
+    .section-panel h2 { margin: 0 0 5px; font-size: 1.12rem; }
+    .section-panel p { margin: 0 0 20px; color: var(--muted); font-size: .85rem; }
+    .fields-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px 20px; }
+    .field { min-width: 0; }
+    .field.wide { grid-column: 1 / -1; }
+    .field label { display: block; margin-bottom: 6px; color: #34443a; font-size: .86rem; font-weight: 700; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      min-height: 43px;
+      padding: 9px 11px;
+      border: 1px solid #dce5df;
+      border-radius: 8px;
+      color: #17231c;
+      background: #fff;
+    }
+    .field textarea { min-height: 96px; resize: vertical; }
+    .field input:hover, .field select:hover, .field textarea:hover { border-color: #b7c8bd; }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--green);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(26, 92, 56, .1);
+    }
+    .savebar {
+      position: sticky;
+      bottom: 12px;
+      display: flex;
+      justify-content: flex-start;
+      gap: 10px;
+      padding-top: 18px;
+      background: linear-gradient(transparent, #fff 22%);
+    }
+    .save-button, .reload-button {
+      min-height: 44px;
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 20px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .save-button { color: #fff; background: var(--green); }
+    .save-button:hover:not(:disabled) { background: var(--green-dark); }
+    .save-button:disabled { opacity: .65; cursor: wait; }
+    .reload-button { width: 100%; margin-top: 16px; color: var(--green); background: var(--green-pale); }
+    .reload-button:hover { background: #e5f2e9; }
+
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; margin-top: 16px; }
+      .sidebar { position: static; padding: 13px; }
+      .account-summary { display: none; }
+      .side-label { margin-top: 3px; }
+      .side-nav { grid-auto-columns: max-content; grid-auto-flow: column; overflow-x: auto; padding-bottom: 3px; }
+      .side-nav button { width: auto; white-space: nowrap; }
+      .reload-button { width: auto; min-height: 38px; margin-top: 10px; padding: 7px 12px; }
+      .fields-grid { grid-template-columns: 1fr; }
+      .field.wide { grid-column: auto; }
+      .content-card { min-height: 300px; }
+    }
+    @media (max-width: 430px) {
+      .topbar { min-height: 58px; padding-inline: 13px; }
+      .top-link, .logout { padding: 7px 9px; font-size: .79rem; }
+      .layout { width: calc(100% - 20px); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">زلفة <span style="font-size:.8rem;font-weight:500;opacity:.8">| إعدادات الحساب</span></div>
+    <div class="top-actions">
+      <a class="top-link" href="./profile.html">العودة للملفات</a>
+      <button class="logout" id="logoutButton" type="button">تسجيل الخروج</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="قائمة الإعدادات">
+      <div class="account-summary">
+        <div class="account-avatar" aria-hidden="true">◉</div>
+        <strong id="accountName">حسابي</strong>
+        <span id="accountDetails">جارٍ تحميل البيانات...</span>
+      </div>
+      <div class="side-label">إدارة بياناتك</div>
+      <nav class="side-nav" id="sectionNav">
+        <button class="active" id="myDataButton" type="button">
+          <span class="side-icon" aria-hidden="true">▤</span>
+          <span>بياناتي</span>
+        </button>
+      </nav>
+      <button class="reload-button" id="reloadButton" type="button">تحديث بياناتي</button>
+    </aside>
+
+    <main class="main">
+      <div class="page-heading">
+        <h1>إعدادات حسابي</h1>
+        <p>راجع بيانات ملفك الشخصي وعدّلها ثم احفظ التغييرات.</p>
+      </div>
+      <div class="content-card">
+        <div class="notice" id="notice" role="status" aria-live="polite"></div>
+        <div class="empty-state" id="emptyState">
+          <strong>جارٍ تحميل بياناتك</strong>
+          يتم جلب بيانات الملف الشخصي من حسابك...
+        </div>
+        <form id="profileForm" hidden>
+          <div id="sections"></div>
+          <div class="savebar">
+            <button class="save-button" id="saveButton" type="submit">حفظ التغييرات</button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const API_URL = "../api/users/me";
+    const sectionNames = {
+      basicInfo: "البيانات الأساسية",
+      hijab: "الحجاب",
+      educationAndWork: "التعليم والعمل",
+      residence: "السكن والإقامة",
+      familyInfo: "معلومات الأسرة",
+      maritalInfo: "الحالة الاجتماعية",
+      religionAndHealth: "الدين والصحة",
+      brideRequirements: "مواصفات الزوجة المطلوبة",
+      groomRequirements: "مواصفات الزوج المطلوبة",
+      contactInfo: "معلومات التواصل",
+      other: "بيانات إضافية"
+    };
+    const fieldNames = {
+      name: "الاسم",
+      birthDate: "تاريخ الميلاد",
+      nationality: "الجنسية",
+      weight: "الوزن",
+      height: "الطول",
+      skinColor: "لون البشرة",
+      photo: "رابط الصورة",
+      description: "وصف",
+      education: "المؤهل الدراسي",
+      universityMajor: "التخصص الجامعي",
+      job: "العمل",
+      isWorking: "هل تعملين؟",
+      jobDescription: "وصف العمل",
+      acceptLeaveWorkIfHusbandAsks: "قبول ترك العمل عند الطلب",
+      city: "المحافظة أو المدينة",
+      currentPlaceOfResidence: "مكان الإقامة الحالي",
+      expatriate: "هل تقبلين الاغتراب؟",
+      maritalHome: "السكن الزوجي",
+      maritalHomeDescription: "تفاصيل السكن",
+      fatherJob: "عمل الأب",
+      motherJob: "عمل الأم",
+      siblingsInfo: "الإخوة والأخوات",
+      parentsSeparated: "هل الوالدان منفصلان؟",
+      familyDescription: "تفاصيل عن الأسرة",
+      maritalStatus: "الحالة الاجتماعية",
+      marriageType: "نوع الزواج",
+      haveChildren: "عدد الأبناء",
+      polygamy: "تعدد الزوجات",
+      acceptPolygamy: "قبول التعدد",
+      wantChildren: "الرغبة في الإنجاب",
+      smoker: "هل تدخن؟",
+      bearded: "هل تطلق اللحية؟",
+      prayFiveTimes: "المحافظة على الصلوات الخمس",
+      prayInMosque: "الصلاة في المسجد",
+      quranMemorization: "أجزاء القرآن المحفوظة",
+      hasDisabilityOrIllness: "حالة صحية أو إعاقة",
+      minAge: "أقل عمر",
+      maxAge: "أكبر عمر",
+      work: "العمل",
+      hijab: "الحجاب",
+      acceptedMaritalStatus: "الحالات الاجتماعية المقبولة",
+      requiresBeard: "اشتراط اللحية",
+      requiresPrayer: "اشتراط المحافظة على الصلاة",
+      requiresNonSmoker: "اشتراط عدم التدخين",
+      religionLevel: "مستوى الالتزام الديني",
+      whatsapp: "رقم واتساب",
+      telegram: "حساب تيليجرام",
+      facebook: "حساب فيسبوك",
+      about: "نبذة عنك",
+      additionalNotes: "ملاحظات إضافية"
+    };
+    const enumOptions = {
+      skinColor: ["اسمر داكن", "اسمر", "قمحى غامق", "قمحى فاتح", "ابيض", "ابيض فاتح جدا"],
+      expatriate: ["نعم", "لا", "حسب الاتفاق"],
+      marriageType: ["زواج بقائمة منقولات", "زواج شرعي بدون قائمة", "على حسب الاتفاق"],
+      wantChildren: ["نعم", "لا", "أفضل تأخير الانجاب"],
+      polygamy: ["نعم", "لا", "حسب الاتفاق"],
+      acceptPolygamy: ["نعم", "لا", "حسب الاتفاق"],
+      maritalHome: ["شقة مستقلة", "مع أهل الزوج", "حسب الاتفاق"],
+      work: ["لا تعمل", "عاملة", "غير مهم"],
+      requiresBeard: ["نعم", "لا", "لا يهم"],
+      requiresPrayer: ["نعم", "لا", "لا يهم"],
+      requiresNonSmoker: ["نعم", "لا", "لا يهم"],
+      religionLevel: ["ملتزم جداً", "ملتزم", "متوسط الالتزام", "لا يهم"]
+    };
+    const protectedProfileFields = new Set([
+      "_id", "__v", "public", "deleted", "requestsSent", "requestsReceived", "createdAt", "updatedAt"
+    ]);
+
+    const notice = document.getElementById("notice");
+    const emptyState = document.getElementById("emptyState");
+    const profileForm = document.getElementById("profileForm");
+    const sectionNav = document.getElementById("sectionNav");
+    let currentUser = null;
+    let isSaving = false;
+
+    function getAuthToken() {
+      let savedUser = null;
+      try {
+        savedUser = JSON.parse(localStorage.getItem("user") || "null");
+      } catch (error) {
+        console.error("Could not read the saved account:", error);
+      }
+      return savedUser?.authToken || savedUser?.token || localStorage.getItem("token") || "";
+    }
+
+    function showNotice(message, isError) {
+      notice.textContent = message;
+      notice.classList.toggle("error", Boolean(isError));
+      notice.classList.add("visible");
+    }
+
+    async function apiRequest(method, body) {
+      const token = getAuthToken();
+      const headers = { Authorization: "Bearer " + token };
+      const options = { method, headers };
+      if (body) {
+        headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(body);
+      }
+
+      const response = await fetch(API_URL, options);
+      let data;
+      try {
+        data = await response.json();
+      } catch (error) {
+        throw new Error("تعذر قراءة استجابة الخادم");
+      }
+
+      if (response.status === 401) {
+        localStorage.removeItem("user");
+        localStorage.removeItem("token");
+        window.location.replace("./login.html");
+        throw new Error("انتهت الجلسة، يرجى تسجيل الدخول مرة أخرى");
+      }
+      if (!response.ok || data.success === false) {
+        throw new Error(data.message || "تعذر تنفيذ الطلب، حاول مرة أخرى");
+      }
+      return data;
+    }
+
+    function formatName(key) {
+      return fieldNames[key] || key.replace(/([A-Z])/g, " $1");
+    }
+
+    function sectionTitle(key) {
+      return sectionNames[key] || sectionNames.other;
+    }
+
+    function optionsFor(path, model, key) {
+      if (path === "basicInfo.skinColor") {
+        return enumOptions.skinColor;
+      }
+      if (path === "maritalInfo.maritalStatus") {
+        return model === "Female"
+          ? ["عذراء", "أعزب سبق لها عقد أو كتب كتاب", "مطلقة", "أرملة"]
+          : ["عزب", "أعزب سبق له عقد أو كتب كتاب", "مطلق", "أرمل"];
+      }
+      if (path === "basicInfo.hijab" || path === "hijab") {
+        return model === "Female"
+          ? ["نقاب ألوان", "نقاب أسود كامل", "نقاب أسود كامل مع جوانتي", "منتقبة نقاب كامل", "منتقبة فقط", "محجبة مختمرة", "محجبة"]
+          : ["منتقبة نقاب كامل", "منتقبة فقط", "محجبة مختمرة", "محجبة", "غير محجبة", "لا يهم"];
+      }
+      if (path === "brideRequirements.education") {
+        return ["بدون مؤهل", "ثانوية عامة", "دبلوم فني", "مؤهل فوق متوسط", "مؤهل جامعي", "دراسات عليا", "غير مهم"];
+      }
+      if (path === "groomRequirements.education") {
+        return ["بدون مؤهل", "متوسط", "فوق المتوسط", "جامعي", "دراسات عليا", "غير مهم"];
+      }
+      if (path === "brideRequirements.work") {
+        return ["لا تعمل", "عاملة", "غير مهم"];
+      }
+      if (path === "brideRequirements.hijab") {
+        return ["منتقبة نقاب كامل", "منتقبة فقط", "محجبة مختمرة", "محجبة", "غير محجبة", "لا يهم"];
+      }
+      if (path === "groomRequirements.acceptedMaritalStatus") {
+        return ["أعزب", "مطلق", "أرمل", "لا يهم"];
+      }
+      if (enumOptions[key]) {
+        return enumOptions[key];
+      }
+      return null;
+    }
+
+    function createControl(path, value, model) {
+      const key = path.split(".").pop();
+      let control;
+      if (typeof value === "boolean") {
+        control = document.createElement("select");
+        control.dataset.valueType = "boolean";
+        [["true", "نعم"], ["false", "لا"]].forEach(([valueText, labelText]) => {
+          const option = document.createElement("option");
+          option.value = valueText;
+          option.textContent = labelText;
+          control.appendChild(option);
+        });
+        control.value = String(value);
+      } else if (Array.isArray(value)) {
+        control = document.createElement("textarea");
+        control.dataset.valueType = "array";
+        control.value = value.join("\n");
+        control.setAttribute("aria-describedby", "hint-" + path.replace(/\./g, "-"));
+      } else {
+        let options = optionsFor(path, model, key);
+        if (options) {
+          control = document.createElement("select");
+          const placeholder = document.createElement("option");
+          placeholder.value = "";
+          placeholder.textContent = "اختر من القائمة";
+          control.appendChild(placeholder);
+          if (value != null && !options.includes(String(value))) {
+            options = [String(value), ...options];
+          }
+          options.forEach(item => {
+            const option = document.createElement("option");
+            option.value = item;
+            option.textContent = item;
+            control.appendChild(option);
+          });
+          control.value = value == null ? "" : String(value);
+        } else if (key === "birthDate") {
+          control = document.createElement("input");
+          control.type = "date";
+          control.value = value ? String(value).slice(0, 10) : "";
+        } else if (typeof value === "number") {
+          control = document.createElement("input");
+          control.type = "number";
+          control.step = "any";
+          control.value = String(value);
+          control.dataset.valueType = "number";
+        } else if (["description", "about", "additionalNotes", "siblingsInfo", "familyDescription", "jobDescription", "hasDisabilityOrIllness"].includes(key)) {
+          control = document.createElement("textarea");
+          control.value = value == null ? "" : String(value);
+        } else {
+          control = document.createElement("input");
+          control.type = "text";
+          control.value = value == null ? "" : String(value);
+        }
+      }
+      control.name = path;
+      control.dataset.profilePath = path;
+      return control;
+    }
+
+    function addField(grid, path, value, model) {
+      const key = path.split(".").pop();
+      const field = document.createElement("div");
+      field.className = "field";
+      if (["description", "about", "additionalNotes", "siblingsInfo", "familyDescription", "jobDescription", "hasDisabilityOrIllness"].includes(key)) {
+        field.classList.add("wide");
+      }
+      const label = document.createElement("label");
+      label.textContent = formatName(key);
+      const control = createControl(path, value, model);
+      label.htmlFor = "field-" + path.replace(/\./g, "-");
+      control.id = label.htmlFor;
+      field.append(label, control);
+      if (Array.isArray(value)) {
+        const hint = document.createElement("small");
+        hint.id = "hint-" + path.replace(/\./g, "-");
+        hint.textContent = "اكتب كل قيمة في سطر منفصل.";
+        hint.style.cssText = "display:block;margin-top:5px;color:#6b7280;font-size:.76rem";
+        field.appendChild(hint);
+      }
+      grid.appendChild(field);
+    }
+
+    function renderFields(grid, value, path, model) {
+      Object.entries(value).forEach(([key, fieldValue]) => {
+        if (protectedProfileFields.has(key)) return;
+        const fieldPath = path ? path + "." + key : key;
+        if (fieldValue && typeof fieldValue === "object" && !Array.isArray(fieldValue)) {
+          renderFields(grid, fieldValue, fieldPath, model);
+          return;
+        }
+        addField(grid, fieldPath, fieldValue, model);
+      });
+    }
+
+    function setActiveSection(sectionId) {
+      document.querySelectorAll(".section-panel").forEach(panel => {
+        panel.hidden = panel.id !== sectionId;
+      });
+      sectionNav.querySelectorAll("[data-section-id]").forEach(button => {
+        button.classList.toggle("active", button.dataset.sectionId === sectionId);
+      });
+    }
+
+    function renderProfile(user) {
+      const profile = user.profileRef;
+      document.getElementById("accountName").textContent = user.name || "حسابي";
+      document.getElementById("accountDetails").textContent = user.email || user.phone || "بيانات الملف الشخصي";
+      sectionNav.querySelectorAll("[data-section-id]").forEach(button => button.remove());
+      document.getElementById("myDataButton").classList.remove("active");
+
+      if (!profile || typeof profile !== "object") {
+        profileForm.hidden = true;
+        emptyState.hidden = false;
+        emptyState.innerHTML = "";
+        const title = document.createElement("strong");
+        title.textContent = "لم تنشئ ملفك الشخصي بعد";
+        const text = document.createTextNode("أنشئ ملفك أولاً لتتمكن من مراجعة بياناتك وتعديلها. ");
+        const link = document.createElement("a");
+        link.href = "./selectForm.html";
+        link.textContent = "إنشاء الملف الشخصي";
+        emptyState.append(title, text, link);
+        return;
+      }
+
+      const sections = document.getElementById("sections");
+      sections.replaceChildren();
+      const groups = [];
+      const scalarFields = {};
+      Object.entries(profile).forEach(([key, value]) => {
+        if (protectedProfileFields.has(key)) return;
+        if (value && typeof value === "object" && !Array.isArray(value)) {
+          groups.push([key, value]);
+        } else {
+          scalarFields[key] = value;
+        }
+      });
+      if (Object.keys(scalarFields).length) groups.push(["other", scalarFields]);
+
+      groups.forEach(([key, values], index) => {
+        const sectionId = "section-" + key;
+        const section = document.createElement("section");
+        section.className = "section-panel";
+        section.id = sectionId;
+        section.hidden = index !== 0;
+        const heading = document.createElement("h2");
+        heading.textContent = sectionTitle(key);
+        const description = document.createElement("p");
+        description.textContent = "يمكنك تعديل البيانات التالية ثم حفظ التغييرات.";
+        const grid = document.createElement("div");
+        grid.className = "fields-grid";
+        renderFields(grid, values, key === "other" ? "" : key, user.profileModel);
+        section.append(heading, description, grid);
+        sections.appendChild(section);
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.sectionId = sectionId;
+        button.innerHTML = '<span class="side-icon" aria-hidden="true">›</span>';
+        const label = document.createElement("span");
+        label.textContent = sectionTitle(key);
+        button.appendChild(label);
+        button.addEventListener("click", () => setActiveSection(sectionId));
+        sectionNav.appendChild(button);
+      });
+
+      profileForm.hidden = false;
+      emptyState.hidden = true;
+      if (groups.length) setActiveSection("section-" + groups[0][0]);
+    }
+
+    async function loadMyData() {
+      emptyState.hidden = false;
+      emptyState.innerHTML = "<strong>جارٍ تحميل بياناتك</strong>يتم جلب بيانات الملف الشخصي من حسابك...";
+      profileForm.hidden = true;
+      notice.classList.remove("visible");
+      try {
+        const data = await apiRequest("GET");
+        currentUser = data.user;
+        renderProfile(currentUser);
+      } catch (error) {
+        if (window.location.pathname.endsWith("/login.html")) return;
+        showNotice(error.message || "تعذر تحميل بياناتك", true);
+        emptyState.innerHTML = "<strong>تعذر تحميل بياناتك</strong>تحقق من اتصالك ثم اضغط «تحديث بياناتي» للمحاولة مجدداً.";
+      }
+    }
+
+    function setValueAtPath(target, path, value) {
+      const parts = path.split(".");
+      let current = target;
+      parts.slice(0, -1).forEach(part => {
+        if (!current[part] || typeof current[part] !== "object") current[part] = {};
+        current = current[part];
+      });
+      current[parts[parts.length - 1]] = value;
+    }
+
+    function readControlValue(control) {
+      if (control.dataset.valueType === "boolean") return control.value === "true";
+      if (control.dataset.valueType === "number") {
+        return control.value === "" ? null : Number(control.value);
+      }
+      if (control.dataset.valueType === "array") {
+        return control.value.split(/\r?\n/).map(item => item.trim()).filter(Boolean);
+      }
+      return control.value.trim();
+    }
+
+    profileForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!currentUser || isSaving) return;
+
+      const profile = {};
+      Object.entries(currentUser.profileRef).forEach(([key, value]) => {
+        if (!protectedProfileFields.has(key)) {
+          profile[key] = JSON.parse(JSON.stringify(value));
+        }
+      });
+      profileForm.querySelectorAll("[data-profile-path]").forEach(control => {
+        setValueAtPath(profile, control.dataset.profilePath, readControlValue(control));
+      });
+
+      isSaving = true;
+      const saveButton = document.getElementById("saveButton");
+      saveButton.disabled = true;
+      saveButton.textContent = "جارٍ الحفظ...";
+      notice.classList.remove("visible");
+      try {
+        const data = await apiRequest("PUT", { profile });
+        currentUser = data.user;
+        renderProfile(currentUser);
+        showNotice(data.message || "تم حفظ التغييرات بنجاح", false);
+      } catch (error) {
+        showNotice(error.message || "تعذر حفظ التغييرات", true);
+      } finally {
+        isSaving = false;
+        saveButton.disabled = false;
+        saveButton.textContent = "حفظ التغييرات";
+      }
+    });
+
+    document.getElementById("myDataButton").addEventListener("click", loadMyData);
+    document.getElementById("reloadButton").addEventListener("click", loadMyData);
+    document.getElementById("logoutButton").addEventListener("click", () => {
+      localStorage.removeItem("user");
+      localStorage.removeItem("token");
+      window.location.href = "./login.html";
+    });
+
+    if (!getAuthToken()) {
+      window.location.replace("./login.html");
+    } else {
+      loadMyData();
+    }
+  </script>
+</body>
+</html>

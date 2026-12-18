@@ -244,6 +244,89 @@ const getUserById = asyncHandler(async (req, res) => {
     });
 })
 
+const getMyData = asyncHandler(async (req, res) => {
+    const user = await User.findById(req.user._id)
+        .select("name email phone profileModel profileRef")
+        .populate({
+            path: "profileRef",
+            select: "-public -deleted -requestsSent -requestsReceived"
+        });
+
+    if (!user) {
+        throw new AppError("user not found", 404);
+    }
+
+    res.status(200).json({
+        success: true,
+        user
+    });
+});
+
+const updateMyData = asyncHandler(async (req, res) => {
+    const profileData = req.body.profile;
+    if (!profileData || typeof profileData !== "object" || Array.isArray(profileData)) {
+        throw new AppError("بيانات الملف الشخصي غير صالحة", 400);
+    }
+
+    const user = await User.findById(req.user._id);
+    if (!user) {
+        throw new AppError("user not found", 404);
+    }
+
+    const Profile = user.profileModel === "Male"
+        ? Male
+        : user.profileModel === "Female"
+            ? Female
+            : null;
+
+    if (!Profile || !user.profileRef) {
+        throw new AppError("لا يوجد ملف شخصي لتعديله", 400);
+    }
+
+    const profile = await Profile.findById(user.profileRef);
+    if (!profile) {
+        throw new AppError("الملف الشخصي غير موجود", 404);
+    }
+
+    const protectedFields = new Set([
+        "public",
+        "deleted",
+        "requestsSent",
+        "requestsReceived",
+        "_id",
+        "__v",
+        "createdAt",
+        "updatedAt"
+    ]);
+    const editableFields = Object.keys(Profile.schema.obj)
+        .filter(field => !protectedFields.has(field));
+    const submittedFields = Object.keys(profileData);
+    const invalidFields = submittedFields.filter(field => !editableFields.includes(field));
+
+    if (invalidFields.length) {
+        throw new AppError("تتضمن البيانات حقولاً غير قابلة للتعديل", 400);
+    }
+    if (!submittedFields.length) {
+        throw new AppError("لا توجد بيانات لتحديثها", 400);
+    }
+
+    submittedFields.forEach(field => profile.set(field, profileData[field]));
+    await profile.save();
+
+    const updatedUser = await User.findById(user._id)
+        .select("name email phone profileModel profileRef")
+        .populate({
+            path: "profileRef",
+            select: "-public -deleted -requestsSent -requestsReceived"
+        });
+
+    res.status(200).json({
+        success: true,
+        user: updatedUser,
+        message: "تم تحديث بياناتك بنجاح"
+    });
+});
+
 const updatePaid = asyncHandler(async (req, res) => {
     const { id } = req.params;
     const { paid } = req.body;
@@ -292,6 +375,8 @@ module.exports = {
     // uploadFileToGoogleDrive
     deleteUser,
     getUserById,
+    getMyData,
+    updateMyData,
     updatePaid,
     updateStatus,
     assignAdmin,

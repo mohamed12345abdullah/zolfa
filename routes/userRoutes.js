@@ -13,6 +13,8 @@ const checkRole = require('../middlewares/checkRole');
 router.use(auth);
 router.post('/view', controller.viewUser);
 router.get('/views', controller.getViews);
+router.get('/me', controller.getMyData);
+router.put('/me', controller.updateMyData);
 router.get('/approved/:page', controller.getApprovedUsers);
 router.get('/:status/:page', controller.showAllUsers);
 router.delete('/:phone', checkRole('manager'), controller.deleteUser);
