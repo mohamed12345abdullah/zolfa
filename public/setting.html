@@ -88,7 +88,7 @@
       border-radius: 16px;
       box-shadow: 0 4px 18px rgba(23, 45, 31, .05);
     }
-    .sidebar { padding: 20px 14px; position: sticky; top: 20px; }
+    .sidebar { min-width: 0; padding: 20px 14px; position: sticky; top: 20px; }
     .account-summary { padding: 4px 8px 18px; border-bottom: 1px solid var(--border); }
     .account-avatar {
       width: 43px;
@@ -129,6 +129,7 @@
     .side-nav button:hover { background: #f5f8f6; }
     .side-nav button.active { color: var(--green); background: var(--green-pale); font-weight: 700; }
     .side-icon { width: 22px; text-align: center; }
+    .side-nav button span:last-child { min-width: 0; overflow-wrap: anywhere; }
 
     .main, .content-card { min-width: 0; }
     .page-heading { margin: 0 0 16px; }
@@ -170,7 +171,7 @@
     }
     .section-icon { font-size: 1.55rem; }
     .section-heading h2 { margin: 0; color: var(--clr-primary); font-size: 1.15rem; }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
     .full-width { grid-column: 1 / -1; }
     .field-group { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
     .field-group.hidden { display: none; }
@@ -181,6 +182,8 @@
     .field-group input[type="date"], .field-group input[type="tel"],
     .field-group input[type="url"], .field-group select, .field-group textarea {
       width: 100%;
+      min-width: 0;
+      max-width: 100%;
       min-height: 43px;
       padding: 11px 14px;
       border: 1.5px solid var(--clr-form-border);
@@ -210,7 +213,7 @@
     }
     .radio-group, .checkbox-group {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       margin-top: 6px;
     }
@@ -298,7 +301,7 @@
     .reload-button:hover { background: #e5f2e9; }
 
     @media (max-width: 760px) {
-      .layout { grid-template-columns: 1fr; margin-top: 16px; }
+      .layout { grid-template-columns: minmax(0, 1fr); margin-top: 16px; }
       .sidebar { position: static; padding: 13px; }
       .account-summary { display: none; }
       .side-label { margin-top: 3px; }
@@ -321,8 +324,16 @@
       .brand, .top-actions { width: 100%; }
       .top-actions { gap: 8px; }
       .top-link, .logout { flex: 1 1 0; text-align: center; }
+      .side-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        overflow: visible;
+        padding: 0;
+      }
+      .side-nav button { width: 100%; min-width: 0; white-space: normal; }
+      .reload-button { width: 100%; }
       .section-panel { padding: 20px 16px; }
-      .form-grid, .checkbox-group, .radio-group { grid-template-columns: 1fr; }
+      .form-grid, .checkbox-group, .radio-group { grid-template-columns: minmax(0, 1fr); }
       .full-width { grid-column: 1; }
       .save-button { width: 100%; }
     }
