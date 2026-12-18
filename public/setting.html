@@ -130,7 +130,7 @@
     .side-nav button.active { color: var(--green); background: var(--green-pale); font-weight: 700; }
     .side-icon { width: 22px; text-align: center; }
 
-    .main { min-width: 0; }
+    .main, .content-card { min-width: 0; }
     .page-heading { margin: 0 0 16px; }
     .page-heading h1 { margin: 0; font-size: clamp(1.35rem, 3vw, 1.75rem); }
     .page-heading p { margin: 5px 0 0; color: var(--muted); font-size: .91rem; }
@@ -151,6 +151,7 @@
     .empty-state strong { display: block; margin-bottom: 8px; color: #34443a; font-size: 1.08rem; }
     .empty-state a { color: var(--green); font-weight: 700; }
     .section-panel {
+      min-width: 0;
       padding: 28px;
       border: 1px solid var(--clr-form-border);
       border-radius: 16px;
@@ -216,6 +217,7 @@
     .radio-item, .checkbox-item {
       position: relative;
       display: flex;
+      min-width: 0;
       align-items: center;
       gap: 10px;
       min-height: 44px;
@@ -228,6 +230,7 @@
       font-weight: 500;
       cursor: pointer;
       user-select: none;
+      overflow-wrap: anywhere;
       transition: all .2s ease;
     }
     .radio-item:hover, .checkbox-item:hover {
@@ -299,20 +302,33 @@
       .sidebar { position: static; padding: 13px; }
       .account-summary { display: none; }
       .side-label { margin-top: 3px; }
-      .side-nav { grid-auto-columns: max-content; grid-auto-flow: column; overflow-x: auto; padding-bottom: 3px; }
-      .side-nav button { width: auto; white-space: nowrap; }
+      .side-nav {
+        display: flex;
+        width: 100%;
+        min-width: 0;
+        gap: 5px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        padding-bottom: 5px;
+        scrollbar-width: thin;
+      }
+      .side-nav button { width: auto; flex: 0 0 auto; white-space: nowrap; }
       .reload-button { width: auto; min-height: 38px; margin-top: 10px; padding: 7px 12px; }
       .content-card { min-height: 300px; }
     }
     @media (max-width: 600px) {
+      .topbar { flex-wrap: wrap; gap: 8px; padding: 11px 16px; }
+      .brand, .top-actions { width: 100%; }
+      .top-actions { gap: 8px; }
+      .top-link, .logout { flex: 1 1 0; text-align: center; }
       .section-panel { padding: 20px 16px; }
       .form-grid, .checkbox-group, .radio-group { grid-template-columns: 1fr; }
       .full-width { grid-column: 1; }
       .save-button { width: 100%; }
     }
     @media (max-width: 430px) {
-      .topbar { min-height: 58px; padding-inline: 13px; }
-      .top-link, .logout { padding: 7px 9px; font-size: .79rem; }
+      .topbar { min-height: 58px; padding: 10px 13px; }
+      .top-link, .logout { padding: 8px 9px; font-size: .82rem; }
       .layout { width: calc(100% - 20px); }
     }
   </style>
