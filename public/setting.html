@@ -17,10 +17,30 @@
       --border: #e1e9e4;
       --muted: #6b7280;
       --surface: #fff;
+      --clr-primary: #1e4fa3;
+      --clr-primary-h: #163b80;
+      --clr-primary-lt: #dce8f9;
+      --clr-border-focus: #3a7bd5;
+      --clr-accent: #2e8b57;
+      --clr-danger: #c0392b;
+      --clr-danger-lt: #fdecea;
+      --clr-text: #1a2535;
+      --clr-text-muted: #5a6a7a;
+      --clr-label: #2c3e50;
+      --clr-form-border: #d1dce8;
     }
 
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; }
+    body[data-profile-model="Female"] {
+      --clr-primary: #6b2d5e;
+      --clr-primary-h: #541f49;
+      --clr-primary-lt: #f3e8f1;
+      --clr-border-focus: #6b2d5e;
+      --clr-form-border: #ddd0da;
+      --clr-label: #2c1e29;
+      --clr-text-muted: #6b5f68;
+    }
     button, input, select, textarea { font: inherit; }
     button, a { -webkit-tap-highlight-color: transparent; }
     button:focus-visible, a:focus-visible, input:focus-visible,
@@ -130,50 +150,146 @@
     .empty-state { padding: 74px 16px; text-align: center; color: var(--muted); }
     .empty-state strong { display: block; margin-bottom: 8px; color: #34443a; font-size: 1.08rem; }
     .empty-state a { color: var(--green); font-weight: 700; }
-    .section-panel { padding-bottom: 24px; }
-    .section-panel + .section-panel { border-top: 1px solid var(--border); padding-top: 24px; }
+    .section-panel {
+      padding: 28px;
+      border: 1px solid var(--clr-form-border);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: 0 1px 3px rgba(0,0,0,.08);
+      animation: stepIn .25s ease;
+    }
     .section-panel[hidden] { display: none; }
-    .section-panel h2 { margin: 0 0 5px; font-size: 1.12rem; }
-    .section-panel p { margin: 0 0 20px; color: var(--muted); font-size: .85rem; }
-    .fields-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px 20px; }
-    .field { min-width: 0; }
-    .field.wide { grid-column: 1 / -1; }
-    .field label { display: block; margin-bottom: 6px; color: #34443a; font-size: .86rem; font-weight: 700; }
-    .field input, .field select, .field textarea {
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 25px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--clr-primary-lt);
+    }
+    .section-icon { font-size: 1.55rem; }
+    .section-heading h2 { margin: 0; color: var(--clr-primary); font-size: 1.15rem; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .full-width { grid-column: 1 / -1; }
+    .field-group { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+    .field-group.hidden { display: none; }
+    .field-group > label { color: var(--clr-label); font-size: .88rem; font-weight: 600; }
+    .field-hint { color: var(--clr-text-muted); font-size: .76rem; }
+    .required { color: var(--clr-danger); }
+    .field-group input[type="text"], .field-group input[type="number"],
+    .field-group input[type="date"], .field-group input[type="tel"],
+    .field-group input[type="url"], .field-group select, .field-group textarea {
       width: 100%;
       min-height: 43px;
-      padding: 9px 11px;
-      border: 1px solid #dce5df;
-      border-radius: 8px;
-      color: #17231c;
-      background: #fff;
+      padding: 11px 14px;
+      border: 1.5px solid var(--clr-form-border);
+      border-radius: 6px;
+      color: var(--clr-text);
+      background: var(--surface);
+      font: inherit;
+      font-size: .92rem;
+      transition: border-color .2s, box-shadow .2s;
     }
-    .field textarea { min-height: 96px; resize: vertical; }
-    .field input:hover, .field select:hover, .field textarea:hover { border-color: #b7c8bd; }
-    .field input:focus, .field select:focus, .field textarea:focus {
-      border-color: var(--green);
+    .field-group input[type="date"] { direction: ltr; text-align: right; }
+    .field-group textarea { min-height: 86px; resize: vertical; line-height: 1.6; }
+    .field-group input:focus, .field-group select:focus, .field-group textarea:focus {
+      border-color: var(--clr-border-focus);
       outline: none;
-      box-shadow: 0 0 0 3px rgba(26, 92, 56, .1);
+      box-shadow: 0 0 0 3px rgba(26, 92, 56, .15);
     }
-    .savebar {
-      position: sticky;
-      bottom: 12px;
-      display: flex;
-      justify-content: flex-start;
+    body[data-profile-model="Female"] .field-group input:focus,
+    body[data-profile-model="Female"] .field-group select:focus,
+    body[data-profile-model="Female"] .field-group textarea:focus {
+      box-shadow: 0 0 0 3px rgba(107, 45, 94, .15);
+    }
+    .field-group input[disabled], .field-group select[disabled] {
+      color: var(--clr-text-muted);
+      background: #f0f4f8;
+      cursor: not-allowed;
+    }
+    .radio-group, .checkbox-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
-      padding-top: 18px;
-      background: linear-gradient(transparent, #fff 22%);
+      margin-top: 6px;
     }
+    .radio-item, .checkbox-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--clr-form-border);
+      border-radius: 6px;
+      color: var(--clr-text);
+      background: var(--surface);
+      font-size: .88rem;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      transition: all .2s ease;
+    }
+    .radio-item:hover, .checkbox-item:hover {
+      border-color: var(--clr-border-focus);
+      background: var(--clr-primary-lt);
+    }
+    .radio-item input, .checkbox-item input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .radio-item:has(input:focus-visible), .checkbox-item:has(input:focus-visible) {
+      outline: 3px solid rgba(26, 92, 56, .28);
+      outline-offset: 2px;
+    }
+    .radiomark, .checkmark {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--clr-form-border);
+      background: var(--surface);
+    }
+    .radiomark { border-radius: 50%; }
+    .checkmark { border-radius: 4px; }
+    .radio-item:has(input:checked), .checkbox-item:has(input:checked) {
+      border-color: var(--clr-primary);
+      color: var(--clr-primary);
+      background: var(--clr-primary-lt);
+    }
+    .radio-item input:checked ~ .radiomark,
+    .checkbox-item input:checked ~ .checkmark {
+      border-color: var(--clr-primary);
+      background: var(--clr-primary);
+    }
+    .radio-item input:checked ~ .radiomark::after {
+      width: 7px; height: 7px; border-radius: 50%; background: #fff; content: "";
+    }
+    .checkbox-item input:checked ~ .checkmark::after {
+      width: 5px; height: 9px; border: 2px solid #fff; border-top: 0;
+      transform: rotate(-45deg) translate(1px, -1px); content: "";
+    }
+    .checkbox-item--accent:has(input:checked) { border-color: var(--clr-accent); color: var(--clr-accent); background: #d4edda; }
+    .checkbox-item--accent input:checked ~ .checkmark { border-color: var(--clr-accent); background: var(--clr-accent); }
+    .section-description { margin: -13px 0 18px; color: var(--clr-text-muted); font-size: .83rem; }
+    .savebar { display: flex; justify-content: flex-start; gap: 10px; padding-top: 18px; }
     .save-button, .reload-button {
       min-height: 44px;
       border: 0;
-      border-radius: 9px;
+      border-radius: 6px;
       padding: 10px 20px;
       font-weight: 700;
       cursor: pointer;
     }
-    .save-button { color: #fff; background: var(--green); }
-    .save-button:hover:not(:disabled) { background: var(--green-dark); }
+    .save-button { margin-right: auto; color: #fff; background: var(--clr-primary); }
+    .save-button:hover:not(:disabled) { background: var(--clr-primary-h); }
     .save-button:disabled { opacity: .65; cursor: wait; }
     .reload-button { width: 100%; margin-top: 16px; color: var(--green); background: var(--green-pale); }
     .reload-button:hover { background: #e5f2e9; }
@@ -186,9 +302,13 @@
       .side-nav { grid-auto-columns: max-content; grid-auto-flow: column; overflow-x: auto; padding-bottom: 3px; }
       .side-nav button { width: auto; white-space: nowrap; }
       .reload-button { width: auto; min-height: 38px; margin-top: 10px; padding: 7px 12px; }
-      .fields-grid { grid-template-columns: 1fr; }
-      .field.wide { grid-column: auto; }
       .content-card { min-height: 300px; }
+    }
+    @media (max-width: 600px) {
+      .section-panel { padding: 20px 16px; }
+      .form-grid, .checkbox-group, .radio-group { grid-template-columns: 1fr; }
+      .full-width { grid-column: 1; }
+      .save-button { width: 100%; }
     }
     @media (max-width: 430px) {
       .topbar { min-height: 58px; padding-inline: 13px; }
@@ -311,19 +431,44 @@
       about: "نبذة عنك",
       additionalNotes: "ملاحظات إضافية"
     };
-    const enumOptions = {
-      skinColor: ["اسمر داكن", "اسمر", "قمحى غامق", "قمحى فاتح", "ابيض", "ابيض فاتح جدا"],
-      expatriate: ["نعم", "لا", "حسب الاتفاق"],
-      marriageType: ["زواج بقائمة منقولات", "زواج شرعي بدون قائمة", "على حسب الاتفاق"],
-      wantChildren: ["نعم", "لا", "أفضل تأخير الانجاب"],
-      polygamy: ["نعم", "لا", "حسب الاتفاق"],
-      acceptPolygamy: ["نعم", "لا", "حسب الاتفاق"],
-      maritalHome: ["شقة مستقلة", "مع أهل الزوج", "حسب الاتفاق"],
-      work: ["لا تعمل", "عاملة", "غير مهم"],
-      requiresBeard: ["نعم", "لا", "لا يهم"],
-      requiresPrayer: ["نعم", "لا", "لا يهم"],
-      requiresNonSmoker: ["نعم", "لا", "لا يهم"],
-      religionLevel: ["ملتزم جداً", "ملتزم", "متوسط الالتزام", "لا يهم"]
+    const choiceOptions = {
+      "basicInfo.skinColor": ["اسمر داكن", "اسمر", "قمحى غامق", "قمحى فاتح", "ابيض", "ابيض فاتح جدا"],
+      "educationAndWork.education": ["بدون مؤهل", "متوسط", "فوق المتوسط", "جامعي", "دراسات عليا"],
+      "educationAndWork.acceptLeaveWorkIfHusbandAsks": ["نعم", "لا", "حسب الاتفاق"],
+      "residence.expatriate": ["نعم", "لا", "حسب الاتفاق"],
+      "residence.maritalHome": ["شقة مستقلة", "شقة مع الأهل", "منزل مستقل", "حسب الاتفاق"],
+      "maritalInfo.polygamy": ["نعم", "لا", "حسب الاتفاق"],
+      "maritalInfo.acceptPolygamy": ["نعم", "لا", "حسب الاتفاق"],
+      "maritalInfo.marriageType": ["زواج بقائمة منقولات", "زواج شرعي بدون قائمة", "على حسب الاتفاق"],
+      "maritalInfo.wantChildren": ["نعم", "لا", "أفضل تأخير الانجاب"],
+      "religionAndHealth.prayInMosque": ["نعم دائماً", "أغلب الأحيان", "أحياناً", "نادراً", "لا"],
+      "religionAndHealth.hasDisabilityOrIllness": ["لا", "نعم"],
+      "brideRequirements.education": ["بدون مؤهل", "ثانوية عامة", "دبلوم فني", "مؤهل فوق متوسط", "مؤهل جامعي", "دراسات عليا", "غير مهم"],
+      "brideRequirements.work": ["لا تعمل", "عاملة", "غير مهم"],
+      "groomRequirements.acceptPolygamy": ["نعم", "لا", "حسب الاتفاق"],
+      "groomRequirements.maritalHome": ["شقة مستقلة", "مع أهل الزوج", "حسب الاتفاق"],
+      "groomRequirements.requiresBeard": ["نعم", "لا", "لا يهم"],
+      "groomRequirements.requiresPrayer": ["نعم", "لا", "لا يهم"],
+      "groomRequirements.requiresNonSmoker": ["نعم", "لا", "لا يهم"]
+    };
+    const multiOptions = {
+      "brideRequirements.hijab": ["منتقبة نقاب كامل", "منتقبة فقط", "محجبة مختمرة", "محجبة", "غير محجبة", "لا يهم"],
+      "groomRequirements.acceptedMaritalStatus": ["أعزب", "مطلق", "أرمل", "لا يهم"],
+      "groomRequirements.education": ["بدون مؤهل", "متوسط", "فوق المتوسط", "جامعي", "دراسات عليا", "غير مهم"],
+      "groomRequirements.religionLevel": ["ملتزم جداً", "ملتزم", "متوسط الالتزام", "لا يهم"]
+    };
+    const sectionIcons = {
+      basicInfo: "👤",
+      hijab: "🧕",
+      educationAndWork: "🎓",
+      residence: "🏠",
+      familyInfo: "👨‍👩‍👧‍👦",
+      maritalInfo: "💍",
+      religionAndHealth: "🕌",
+      brideRequirements: "🌸",
+      groomRequirements: "🤝",
+      contactInfo: "📞",
+      other: "📝"
     };
     const protectedProfileFields = new Set([
       "_id", "__v", "public", "deleted", "requestsSent", "requestsReceived", "createdAt", "updatedAt"
@@ -385,97 +530,177 @@
       return fieldNames[key] || key.replace(/([A-Z])/g, " $1");
     }
 
+    function fieldLabel(key, model) {
+      if (key === "expatriate") return model === "Female" ? "هل أنتِ مغتربة؟" : "هل أنت مغترب؟";
+      if (key === "smoker") return model === "Female" ? "هل أنتِ مدخنة؟" : "هل أنت مدخن؟";
+      if (key === "bearded") return "هل أنت ملتحٍ؟";
+      if (key === "isWorking") return "هل تعملين حالياً؟";
+      return formatName(key);
+    }
+
     function sectionTitle(key) {
       return sectionNames[key] || sectionNames.other;
     }
 
-    function optionsFor(path, model, key) {
-      if (path === "basicInfo.skinColor") {
-        return enumOptions.skinColor;
-      }
+    function optionsFor(path, model) {
       if (path === "maritalInfo.maritalStatus") {
         return model === "Female"
           ? ["عذراء", "أعزب سبق لها عقد أو كتب كتاب", "مطلقة", "أرملة"]
           : ["عزب", "أعزب سبق له عقد أو كتب كتاب", "مطلق", "أرمل"];
       }
-      if (path === "basicInfo.hijab" || path === "hijab") {
-        return model === "Female"
-          ? ["نقاب ألوان", "نقاب أسود كامل", "نقاب أسود كامل مع جوانتي", "منتقبة نقاب كامل", "منتقبة فقط", "محجبة مختمرة", "محجبة"]
-          : ["منتقبة نقاب كامل", "منتقبة فقط", "محجبة مختمرة", "محجبة", "غير محجبة", "لا يهم"];
+      if (path === "religionAndHealth.quranMemorization") {
+        return Array.from({ length: 31 }, (_, parts) => String(parts));
       }
-      if (path === "brideRequirements.education") {
-        return ["بدون مؤهل", "ثانوية عامة", "دبلوم فني", "مؤهل فوق متوسط", "مؤهل جامعي", "دراسات عليا", "غير مهم"];
+      if (path === "brideRequirements.minAge" || path === "brideRequirements.maxAge" ||
+          path === "groomRequirements.minAge" || path === "groomRequirements.maxAge") {
+        const minimumAge = model === "Female" ? 18 : 16;
+        return Array.from({ length: 81 - minimumAge }, (_, index) => String(index + minimumAge));
       }
-      if (path === "groomRequirements.education") {
-        return ["بدون مؤهل", "متوسط", "فوق المتوسط", "جامعي", "دراسات عليا", "غير مهم"];
+      return choiceOptions[path] || null;
+    }
+
+    function choiceLabel(path, value, model) {
+      if (path === "religionAndHealth.quranMemorization") {
+        const parts = Number(value);
+        if (parts === 0) return model === "Female" ? "لا أحفظ" : "لا يحفظ";
+        if (parts === 1) return "جزء واحد";
+        if (parts === 2) return "جزآن";
+        if (parts === 30) return model === "Female" ? "30 جزءاً — ختم كامل" : "30 جزءاً (ختم كامل)";
+        return parts + " أجزاء";
       }
-      if (path === "brideRequirements.work") {
-        return ["لا تعمل", "عاملة", "غير مهم"];
+      const labels = {
+        "basicInfo.skinColor": {
+          "اسمر داكن": "أسمر داكن",
+          "اسمر": "أسمر",
+          "قمحى غامق": "قمحي غامق",
+          "قمحى فاتح": "قمحي فاتح",
+          "ابيض": "أبيض",
+          "ابيض فاتح جدا": "أبيض فاتح جداً"
+        },
+        "educationAndWork.education": {
+          "متوسط": "متوسط (ابتدائي / إعدادي)",
+          "فوق المتوسط": "فوق المتوسط (ثانوي / دبلوم)",
+          "جامعي": "جامعي (بكالوريوس / ليسانس)",
+          "دراسات عليا": "دراسات عليا (ماجستير / دكتوراه)"
+        },
+        "residence.expatriate": {
+          "نعم": model === "Female" ? "نعم، مقيمة خارج البلد" : "نعم، مقيم خارج البلد",
+          "لا": model === "Female" ? "لا، مقيمة داخل البلد" : "لا، مقيم داخل البلد",
+          "حسب الاتفاق": "حسب الاتفاق"
+        },
+        "residence.maritalHome": {
+          "شقة مع الأهل": "شقة مع أهل الزوج"
+        },
+        "maritalInfo.polygamy": {
+          "نعم": "نعم، أقبل التعدد",
+          "لا": "لا، لا أقبل التعدد"
+        },
+        "maritalInfo.acceptPolygamy": {
+          "نعم": "نعم، أقبل التعدد",
+          "لا": "لا، لا أقبل التعدد"
+        },
+        "maritalInfo.wantChildren": {
+          "نعم": "نعم، أريد الإنجاب",
+          "لا": "لا، لا أريد الإنجاب",
+          "أفضل تأخير الانجاب": "أفضل تأجيل الإنجاب"
+        },
+        "educationAndWork.acceptLeaveWorkIfHusbandAsks": {
+          "نعم": "نعم، أقبل ترك العمل",
+          "لا": "لا، لن أترك العمل",
+          "حسب الاتفاق": "حسب الاتفاق مع الزوج"
+        },
+        "groomRequirements.maritalHome": {
+          "شقة مستقلة": "شقة مستقلة بعيداً عن الأهل"
+        },
+        "maritalInfo.maritalStatus": {
+          "أعزب سبق لها عقد أو كتب كتاب": "سبق لها عقد أو كتب كتاب",
+          "أعزب سبق له عقد أو كتب كتاب": "أعزب سبق له عقد أو كتب كتاب"
+        }
+      };
+      return labels[path]?.[value] || value;
+    }
+
+    function createSelect(path, values, currentValue, model, numeric) {
+      const control = document.createElement("select");
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = model === "Female" ? "— اختاري —" : "— اختر —";
+      control.appendChild(placeholder);
+
+      if (currentValue != null && !values.includes(String(currentValue))) {
+        values = [String(currentValue), ...values];
       }
-      if (path === "brideRequirements.hijab") {
-        return ["منتقبة نقاب كامل", "منتقبة فقط", "محجبة مختمرة", "محجبة", "غير محجبة", "لا يهم"];
-      }
-      if (path === "groomRequirements.acceptedMaritalStatus") {
-        return ["أعزب", "مطلق", "أرمل", "لا يهم"];
-      }
-      if (enumOptions[key]) {
-        return enumOptions[key];
-      }
-      return null;
+      values.forEach(value => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = choiceLabel(path, value, model);
+        control.appendChild(option);
+      });
+      control.value = currentValue == null ? "" : String(currentValue);
+      if (numeric) control.dataset.valueType = "number";
+      control.dataset.profilePath = path;
+      control.name = path;
+      return control;
     }
 
     function createControl(path, value, model) {
       const key = path.split(".").pop();
       let control;
       if (typeof value === "boolean") {
-        control = document.createElement("select");
+        control = createSelect(path, ["true", "false"], value, model, false);
+        const booleanLabels = {
+          "familyInfo.parentsSeparated": ["نعم، الوالدان منفصلان", "لا، الوالدان معاً"],
+          "educationAndWork.isWorking": ["نعم، أعمل", "لا، لا أعمل"],
+          "religionAndHealth.smoker": [
+            model === "Female" ? "نعم، أنا مدخنة" : "نعم، أنا مدخن",
+            model === "Female" ? "لا، لست مدخنة" : "لا، لست مدخناً"
+          ],
+          "religionAndHealth.bearded": ["نعم، ملتحٍ", "لا، لست ملتحياً"],
+          "religionAndHealth.prayFiveTimes": [
+            model === "Female" ? "نعم، أحافظ على الصلوات الخمس" : "نعم، أحافظ على الصلوات الخمس",
+            "لا، لا أحافظ على جميع الصلوات"
+          ]
+        };
+        const [trueLabel, falseLabel] = booleanLabels[path] || ["نعم", "لا"];
+        control.options[1].textContent = trueLabel;
+        control.options[2].textContent = falseLabel;
         control.dataset.valueType = "boolean";
-        [["true", "نعم"], ["false", "لا"]].forEach(([valueText, labelText]) => {
-          const option = document.createElement("option");
-          option.value = valueText;
-          option.textContent = labelText;
-          control.appendChild(option);
-        });
-        control.value = String(value);
-      } else if (Array.isArray(value)) {
-        control = document.createElement("textarea");
-        control.dataset.valueType = "array";
-        control.value = value.join("\n");
-        control.setAttribute("aria-describedby", "hint-" + path.replace(/\./g, "-"));
       } else {
-        let options = optionsFor(path, model, key);
+        const options = optionsFor(path, model);
         if (options) {
-          control = document.createElement("select");
-          const placeholder = document.createElement("option");
-          placeholder.value = "";
-          placeholder.textContent = "اختر من القائمة";
-          control.appendChild(placeholder);
-          if (value != null && !options.includes(String(value))) {
-            options = [String(value), ...options];
-          }
-          options.forEach(item => {
-            const option = document.createElement("option");
-            option.value = item;
-            option.textContent = item;
-            control.appendChild(option);
-          });
-          control.value = value == null ? "" : String(value);
+          control = createSelect(path, options, value, model, path.includes("Age") || key === "quranMemorization");
         } else if (key === "birthDate") {
           control = document.createElement("input");
           control.type = "date";
           control.value = value ? String(value).slice(0, 10) : "";
+        } else if (key === "weight" || key === "height") {
+          control = document.createElement("input");
+          control.type = "number";
+          control.step = "any";
+          control.min = key === "weight" ? "30" : "100";
+          control.max = model === "Female"
+            ? (key === "weight" ? "200" : "220")
+            : (key === "weight" ? "300" : "250");
+          control.value = value == null ? "" : String(value);
+          control.dataset.valueType = "number";
+        } else if (key === "haveChildren") {
+          control = document.createElement("input");
+          control.type = "number";
+          control.min = "0";
+          control.max = "20";
+          control.value = value == null ? "0" : String(value);
         } else if (typeof value === "number") {
           control = document.createElement("input");
           control.type = "number";
           control.step = "any";
           control.value = String(value);
           control.dataset.valueType = "number";
-        } else if (["description", "about", "additionalNotes", "siblingsInfo", "familyDescription", "jobDescription", "hasDisabilityOrIllness"].includes(key)) {
+        } else if (["description", "about", "additionalNotes", "siblingsInfo", "familyDescription", "jobDescription", "maritalHomeDescription"].includes(key)) {
           control = document.createElement("textarea");
           control.value = value == null ? "" : String(value);
         } else {
           control = document.createElement("input");
-          control.type = "text";
+          control.type = path === "contactInfo.whatsapp" ? "tel" : "text";
           control.value = value == null ? "" : String(value);
         }
       }
@@ -487,22 +712,78 @@
     function addField(grid, path, value, model) {
       const key = path.split(".").pop();
       const field = document.createElement("div");
-      field.className = "field";
-      if (["description", "about", "additionalNotes", "siblingsInfo", "familyDescription", "jobDescription", "hasDisabilityOrIllness"].includes(key)) {
-        field.classList.add("wide");
-      }
+      field.className = "field-group";
+      if (["description", "about", "additionalNotes", "siblingsInfo", "familyDescription", "jobDescription", "maritalHomeDescription"].includes(key) ||
+          Array.isArray(value) || (path === "hijab" && model === "Female")) field.classList.add("full-width");
       const label = document.createElement("label");
-      label.textContent = formatName(key);
-      const control = createControl(path, value, model);
+      label.textContent = fieldLabel(key, model);
       label.htmlFor = "field-" + path.replace(/\./g, "-");
-      control.id = label.htmlFor;
-      field.append(label, control);
-      if (Array.isArray(value)) {
-        const hint = document.createElement("small");
-        hint.id = "hint-" + path.replace(/\./g, "-");
-        hint.textContent = "اكتب كل قيمة في سطر منفصل.";
-        hint.style.cssText = "display:block;margin-top:5px;color:#6b7280;font-size:.76rem";
-        field.appendChild(hint);
+
+      if (Array.isArray(value) && multiOptions[path]) {
+        const group = document.createElement("div");
+        group.className = "checkbox-group";
+        group.setAttribute("role", "group");
+        group.setAttribute("aria-labelledby", label.htmlFor);
+        const noMatterValues = new Set(["لا يهم", "غير مهم"]);
+        const options = [
+          ...multiOptions[path],
+          ...value.filter(optionValue => !multiOptions[path].includes(optionValue))
+        ];
+        options.forEach((optionValue, index) => {
+          const item = document.createElement("label");
+          item.className = "checkbox-item";
+          if (noMatterValues.has(optionValue)) item.classList.add("checkbox-item--accent");
+          const input = document.createElement("input");
+          input.type = "checkbox";
+          input.name = path;
+          input.value = optionValue;
+          input.id = label.htmlFor + "-" + index;
+          input.dataset.profilePath = path;
+          input.dataset.valueType = "array";
+          input.checked = value.includes(optionValue);
+          input.addEventListener("change", () => {
+            const siblings = Array.from(group.querySelectorAll('input[type="checkbox"]'));
+            if (input.checked && noMatterValues.has(input.value)) {
+              siblings.forEach(sibling => { if (sibling !== input) sibling.checked = false; });
+            } else if (input.checked) {
+              siblings.forEach(sibling => {
+                if (noMatterValues.has(sibling.value)) sibling.checked = false;
+              });
+            }
+          });
+          const mark = document.createElement("span");
+          mark.className = "checkmark";
+          item.append(input, mark, document.createTextNode(choiceLabel(path, optionValue, model)));
+          group.appendChild(item);
+        });
+        field.append(label, group);
+      } else if (path === "hijab" && model === "Female") {
+        const values = ["نقاب ألوان", "نقاب أسود كامل", "نقاب أسود كامل مع جوانتي", "منتقبة نقاب كامل", "منتقبة فقط", "محجبة مختمرة", "محجبة"];
+        const group = document.createElement("div");
+        group.className = "radio-group";
+        group.setAttribute("role", "radiogroup");
+        group.setAttribute("aria-labelledby", label.htmlFor);
+        values.forEach((optionValue, index) => {
+          const item = document.createElement("label");
+          item.className = "radio-item";
+          const input = document.createElement("input");
+          input.type = "radio";
+          input.name = path;
+          input.value = optionValue;
+          input.id = label.htmlFor + "-" + index;
+          input.dataset.profilePath = path;
+          input.dataset.valueType = "radio";
+          input.checked = value === optionValue;
+          const mark = document.createElement("span");
+          mark.className = "radiomark";
+          item.append(input, mark, document.createTextNode(optionValue));
+          group.appendChild(item);
+        });
+        field.append(label, group);
+      } else {
+        const control = createControl(path, value, model);
+        control.id = label.htmlFor;
+        field.append(label, control);
       }
       grid.appendChild(field);
     }
@@ -528,8 +809,35 @@
       });
     }
 
+    function updateConditionalFields() {
+      const getControl = path => profileForm.querySelector(`[data-profile-path="${path}"]`);
+      const setFieldVisible = (path, visible) => {
+        const control = getControl(path);
+        const field = control?.closest(".field-group");
+        if (field) field.classList.toggle("hidden", !visible);
+        return control;
+      };
+
+      const education = getControl("educationAndWork.education")?.value;
+      const showMajor = education === "جامعي" || education === "دراسات عليا";
+      const major = setFieldVisible("educationAndWork.universityMajor", showMajor);
+      if (major && !showMajor) major.value = "";
+
+      const maritalStatus = getControl("maritalInfo.maritalStatus")?.value || "";
+      const hasPreviousMarriage = ["مطلق", "أرمل", "مطلقة", "أرملة"].includes(maritalStatus);
+      const children = setFieldVisible("maritalInfo.haveChildren", hasPreviousMarriage);
+      if (children) {
+        children.disabled = !hasPreviousMarriage;
+        if (!hasPreviousMarriage || !children.value) children.value = "0";
+      }
+
+      const working = getControl("educationAndWork.isWorking")?.value === "true";
+      setFieldVisible("educationAndWork.jobDescription", currentUser?.profileModel !== "Female" || working);
+    }
+
     function renderProfile(user) {
       const profile = user.profileRef;
+      document.body.dataset.profileModel = user.profileModel || "Male";
       document.getElementById("accountName").textContent = user.name || "حسابي";
       document.getElementById("accountDetails").textContent = user.email || user.phone || "بيانات الملف الشخصي";
       sectionNav.querySelectorAll("[data-section-id]").forEach(button => button.remove());
@@ -552,31 +860,36 @@
       const sections = document.getElementById("sections");
       sections.replaceChildren();
       const groups = [];
-      const scalarFields = {};
       Object.entries(profile).forEach(([key, value]) => {
         if (protectedProfileFields.has(key)) return;
         if (value && typeof value === "object" && !Array.isArray(value)) {
-          groups.push([key, value]);
+          groups.push([key, value, key]);
         } else {
-          scalarFields[key] = value;
+          groups.push([key, { [key]: value }, ""]);
         }
       });
-      if (Object.keys(scalarFields).length) groups.push(["other", scalarFields]);
 
-      groups.forEach(([key, values], index) => {
+      groups.forEach(([key, values, path], index) => {
         const sectionId = "section-" + key;
         const section = document.createElement("section");
         section.className = "section-panel";
         section.id = sectionId;
         section.hidden = index !== 0;
+        const sectionHeading = document.createElement("div");
+        sectionHeading.className = "section-heading";
+        const icon = document.createElement("span");
+        icon.className = "section-icon";
+        icon.textContent = sectionIcons[key] || sectionIcons.other;
         const heading = document.createElement("h2");
         heading.textContent = sectionTitle(key);
+        sectionHeading.append(icon, heading);
         const description = document.createElement("p");
+        description.className = "section-description";
         description.textContent = "يمكنك تعديل البيانات التالية ثم حفظ التغييرات.";
         const grid = document.createElement("div");
-        grid.className = "fields-grid";
-        renderFields(grid, values, key === "other" ? "" : key, user.profileModel);
-        section.append(heading, description, grid);
+        grid.className = "form-grid";
+        renderFields(grid, values, path, user.profileModel);
+        section.append(sectionHeading, description, grid);
         sections.appendChild(section);
 
         const button = document.createElement("button");
@@ -592,7 +905,10 @@
 
       profileForm.hidden = false;
       emptyState.hidden = true;
-      if (groups.length) setActiveSection("section-" + groups[0][0]);
+      if (groups.length) {
+        setActiveSection("section-" + groups[0][0]);
+        updateConditionalFields();
+      }
     }
 
     async function loadMyData() {
@@ -626,9 +942,6 @@
       if (control.dataset.valueType === "number") {
         return control.value === "" ? null : Number(control.value);
       }
-      if (control.dataset.valueType === "array") {
-        return control.value.split(/\r?\n/).map(item => item.trim()).filter(Boolean);
-      }
       return control.value.trim();
     }
 
@@ -642,8 +955,31 @@
           profile[key] = JSON.parse(JSON.stringify(value));
         }
       });
-      profileForm.querySelectorAll("[data-profile-path]").forEach(control => {
-        setValueAtPath(profile, control.dataset.profilePath, readControlValue(control));
+      const controls = Array.from(profileForm.querySelectorAll("[data-profile-path]"));
+      const handledPaths = new Set();
+      controls.forEach(control => {
+        const path = control.dataset.profilePath;
+        if (handledPaths.has(path)) return;
+
+        if (control.type === "checkbox") {
+          const checkedValues = controls
+            .filter(candidate => candidate.dataset.profilePath === path && candidate.type === "checkbox" && candidate.checked)
+            .map(candidate => candidate.value);
+          setValueAtPath(profile, path, checkedValues);
+          handledPaths.add(path);
+          return;
+        }
+        if (control.type === "radio") {
+          const selected = controls.find(candidate =>
+            candidate.dataset.profilePath === path && candidate.type === "radio" && candidate.checked
+          );
+          if (selected) setValueAtPath(profile, path, selected.value);
+          handledPaths.add(path);
+          return;
+        }
+
+        setValueAtPath(profile, path, readControlValue(control));
+        handledPaths.add(path);
       });
 
       isSaving = true;
@@ -667,6 +1003,8 @@
 
     document.getElementById("myDataButton").addEventListener("click", loadMyData);
     document.getElementById("reloadButton").addEventListener("click", loadMyData);
+    profileForm.addEventListener("input", updateConditionalFields);
+    profileForm.addEventListener("change", updateConditionalFields);
     document.getElementById("logoutButton").addEventListener("click", () => {
       localStorage.removeItem("user");
       localStorage.removeItem("token");
