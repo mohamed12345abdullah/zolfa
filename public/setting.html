@@ -173,7 +173,7 @@
     }
     .section-icon { font-size: 1.55rem; flex-shrink: 0; }
     .section-heading h2 { margin: 0; color: var(--clr-primary); font-size: 1.15rem; overflow-wrap: anywhere; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 20px; }
     .full-width { grid-column: 1 / -1; }
     .field-group { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
     .field-group.hidden { display: none; }
@@ -191,7 +191,7 @@
       color: var(--clr-text);
       background: var(--surface);
       font: inherit;
-      font-size: .92rem;
+      font-size: 1rem;
       transition: border-color .2s, box-shadow .2s;
     }
     .field-group input[type="date"] { direction: ltr; text-align: right; }
@@ -213,7 +213,7 @@
     }
     .radio-group, .checkbox-group {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
       gap: 10px;
       margin-top: 6px;
     }
