@@ -17,7 +17,35 @@ const port = process.env.PORT || 3000;
 // Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(cors());
+
+// السيرفر ورا بروكسي واحد (Vercel / Nginx)، فلازم نقوله كده
+// علشان يقرأ IP الزائر الحقيقي من X-Forwarded-For، وحد المحاولات
+// في rate limit يتحسب لكل زائر لوحده بدل ما يتحسب للبروكسي كله
+app.set('trust proxy', 1);
+
+// CORS مقتصر على دومين الموقع نفسه بس (والبورتات المحلية للتطوير)
+// قبل كده كان cors() مفتوح لأي موقع، فأي صفحة تقدر تنادي الـ API بتاعك
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || [
+  'https://zolfa.vercel.app',
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+  'http://localhost:5500',
+  'http://127.0.0.1:5500'
+].join(','))
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.use(cors({
+  origin: (origin, callback) => {
+    // الطلبات اللي مش جاية من متصفح (زي curl أو السيرفر نفسه) مش بيبقى معاها Origin
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    // مش بنرمي خطأ: بنسيب الطلب يمشي من غير هيدرز CORS، والمتصفح هو اللي بيرفضه
+    return callback(null, false);
+  }
+}));
 app.use(passport.initialize());
 
 // Logging middleware

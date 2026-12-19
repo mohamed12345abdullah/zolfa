@@ -16,7 +16,9 @@ router.get('/views', controller.getViews);
 router.get('/me', controller.getMyData);
 router.put('/me', controller.updateMyData);
 router.get('/approved/:page', controller.getApprovedUsers);
-router.get('/:status/:page', controller.showAllUsers);
+// قائمة كل المستخدمين بحالاتهم للأدمن والمدير بس
+// (كانت مفتوحة لأي مستخدم داخل، وكانت بترجع بيانات كل المستخدمين صفحة ورا صفحة)
+router.get('/:status/:page', checkRole('admin', 'manager'), controller.showAllUsers);
 router.delete('/:phone', checkRole('manager'), controller.deleteUser);
 router.get('/:id', controller.getUserById);
 router.put('/:id/paid',checkRole('manager','admin'), controller.updatePaid);

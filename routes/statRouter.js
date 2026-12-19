@@ -2,27 +2,14 @@
 const express = require('express');
 const router = express.Router();
 
-const { upload } = require('../utils/fileUpload');
-const uploadFileToGoogleDrive = require('../utils/googleDrive');
-
 const controller = require('../controllers/statController');
-const {auth} = require('../middlewares/jwt');
+const { auth } = require('../middlewares/jwt');
 const checkRole = require('../middlewares/checkRole');
 
+// إحصائيات الموقع فيها أرقام المستخدمين وقائمة الأدمن بإيميلاتهم وتليفوناتهم،
+// فمينفعش تكون مفتوحة. بقت محتاجة تسجيل دخول ودور أدمن أو مدير.
+router.use(auth);
 
-// router.use(auth);
+router.get('/', checkRole('admin', 'manager'), controller.getStatistics);
 
-router.get('/',controller.getStatistics);
-
-// documets for apis : 
-// paid update api : /api/users/:id/paid
-// status update api : /api/users/:id/status
-// get user by id api : /api/users/:id
-// assign admin api : /api/users/assign-admin 
-// get approved users api : /api/users/approved
-
-
-// const uploadFile = upload(['application/pdf', 'image/jpeg', 'image/png', 'image/jpg']);
-// router.post('/upload', uploadFile.single('file'), uploadFileToGoogleDrive,controller.uploadFileToGoogleDrive);
- 
 module.exports = router;

@@ -224,24 +224,6 @@ const getRequestsByStatus = asyncHandler(async (req, res) => {
     
 
 
-const testNewReqEmail=asyncHandler(async(req,res)=>{
-    console.log(process.env.BASE_URL);
-    
-    const htmlTemp=newRequestEmail({name:"mohamed",url:process.env.BASE_URL})
-    const subject="وصلك طلب جديد على زلفى 💚"
-    sendEmail({
-        email:"mohamed12345abdullah@gmail.com",
-        subject,
-        html:htmlTemp}
-    );
-
-    res.status(200).json({
-        success:true,
-        messaae:"email is sent successfully"
-    })
-})
-
-
 const remindToReply=asyncHandler(async(req,res)=>{
 const requests = await Request.find({status:'pending'},{to:1})
     .populate({
@@ -279,6 +261,5 @@ module.exports = {
     updateStatus,
     getRequestsOfUser,
     getRequestsByStatus,
-    testNewReqEmail,
     remindToReply
 };

@@ -5,13 +5,15 @@ const authController = require('../controllers/authController');
 const passport = require('passport');
 const { generateToken } = require('../middlewares/jwt');
 const checkRole = require('../middlewares/checkRole');
+const { authLimiter } = require('../middlewares/rateLimit');
 
 
-router.post('/register', authController.register);
+// مسارات الحساب بتتحمي بـ rate limit علشان محدش يجرب كلمات مرور بلا نهاية
+router.post('/register', authLimiter, authController.register);
 
 
 
-router.post('/login', authController.login);
+router.post('/login', authLimiter, authController.login);
 router.get('/verify-email/:token', authController.verifyEmail);
 
 // مثال على route محمي
@@ -25,11 +27,11 @@ router.get('/profile', auth, (req, res) => {
 router.get('/verifyToken', auth, authController.verifyToken);
 
 
-router.post('/requestChangePassword', authController.requestChangePassword);
+router.post('/requestChangePassword', authLimiter, authController.requestChangePassword);
 
 router.get('/verifyChangePassword', authController.verifyChangePassword);
 
-router.post('/changePassword', authController.changePassword);
+router.post('/changePassword', authLimiter, authController.changePassword);
 
 // Google OAuth routes
 router.get('/google', passport.authenticate('google', { scope: ['profile', 'email'] }));

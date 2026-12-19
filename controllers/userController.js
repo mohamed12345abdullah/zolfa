@@ -54,17 +54,14 @@ const getViews = asyncHandler(async (req, res) => {
         page: view._id,
         count: view.count
     }));
-    console.log(views); 
    
     const gests = await Guest.find({});
-    console.log(gests.length);
 
-
+    // بنرجّع العدد بس، مش قائمة الـ IPs نفسها
     res.status(200).json({
         success: true,
         views,
-        noOfGuests:gests.length,
-        guests:gests
+        noOfGuests:gests.length
     });
 });
 

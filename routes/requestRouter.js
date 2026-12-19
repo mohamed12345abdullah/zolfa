@@ -9,7 +9,6 @@ const controller = require('../controllers/requestController');
 const {auth} = require('../middlewares/jwt');
 const checkRole = require('../middlewares/checkRole');
 
-router.get("/test",controller.testNewReqEmail);
 router.use(auth);
 
 router.post('/send', controller.sendRequest);
