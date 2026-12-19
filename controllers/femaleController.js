@@ -2,6 +2,31 @@
 const Female = require('../models/female');
 const User = require('../models/user');
 const asyncHandler = require('../utils/asyncHandler');
+const AppError = require('../utils/AppError');
+
+// الاستمارة مالهاش حقل "صاحب" جوه الموديل، فالعلاقة موجودة في User.profileRef.
+// الدالة دي بتتأكد إن المستخدم الحالي هو صاحب الاستمارة أو أدمن،
+// ولو مش كده بترفض العملية قبل أي تعديل أو حذف.
+const findOwnedFemaleForm = async (formId, currentUser) => {
+    const female = await Female.findById(formId);
+
+    if (!female) {
+        throw new AppError('الاستمارة غير موجودة', 404);
+    }
+
+    // الأدمن مسموح له يدير أي استمارة
+    if (currentUser.role === 'admin') {
+        return female;
+    }
+
+    const owner = await User.findOne({ profileRef: female._id }, { _id: 1 });
+
+    if (!owner || !owner._id.equals(currentUser._id)) {
+        throw new AppError('غير مصرح لك بالوصول إلى هذه الاستمارة', 403);
+    }
+
+    return female;
+};
 
 const addFemaleForm = asyncHandler(async (req, res) => {
 
@@ -28,8 +53,16 @@ const addFemaleForm = asyncHandler(async (req, res) => {
 });
  
 const editFemaleForm = asyncHandler(async (req, res) => {
+    // صاحب الاستمارة أو الأدمن بس
+    await findOwnedFemaleForm(req.params.id, req.user);
+
     const femaleData = req.body;
-    const female = await Female.findByIdAndUpdate(req.params.id, femaleData);
+
+    // الحذف له مسار مخصص، ومش مسموح يتغير من هنا
+    delete femaleData.deleted;
+    delete femaleData._id;
+
+    const female = await Female.findByIdAndUpdate(req.params.id, femaleData, { new: true });
     res.status(200).json({
         success: true,
         message: "Female form updated successfully",
@@ -38,7 +71,10 @@ const editFemaleForm = asyncHandler(async (req, res) => {
 });
 
 const deleteFemaleForm = asyncHandler(async (req, res) => {
-    const female = await Female.findByIdAndUpdate(req.params.id, { deleted: true });
+    // صاحب الاستمارة أو الأدمن بس
+    await findOwnedFemaleForm(req.params.id, req.user);
+
+    const female = await Female.findByIdAndUpdate(req.params.id, { deleted: true }, { new: true });
     res.status(200).json({
         success: true,
         message: "Female form deleted successfully",
@@ -47,7 +83,9 @@ const deleteFemaleForm = asyncHandler(async (req, res) => {
 });
 
 const getFemaleForm = asyncHandler(async (req, res) => {
-    const female = await Female.findById(req.params.id, { deleted: false });
+    // ملحوظة: findById التاني بتاعه projection مش شرط،
+    // فكان بيرجّع الاستمارات المحذوفة. هنا بقى بنستثني المحذوف فعلاً.
+    const female = await Female.findOne({ _id: req.params.id, deleted: { $ne: true } });
     res.status(200).json({
         success: true,
         message: "Female form fetched successfully",
@@ -57,8 +95,7 @@ const getFemaleForm = asyncHandler(async (req, res) => {
 const getFemaleForms = asyncHandler(async (req, res) => {
     // TODO: Add pagination and filtering
     // add pagination
-    const females = await Female.find();
-    const users = await User.find().populate('profileRef');
+    const females = await Female.find({ deleted: { $ne: true } });
     res.status(200).json({ 
         success: true, 
         message: "Female forms fetched successfully",
