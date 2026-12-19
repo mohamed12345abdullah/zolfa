@@ -834,46 +834,74 @@
                 padding: 65px 0;
             }
 
+            /* الهيرو على الموبايل: كان القلب الكبير وارتفاع كبير فوق
+               فزرار "ابدأ التسجيل" كان بيتقطع تحت أول شاشة عند 390px.
+               قللنا المسافات وحجم القلب علشان الزرار يبان كامل. */
             .hero {
                 min-height: auto;
-                padding: 70px 0;
+                padding: 24px 0 56px;
+            }
+
+            .hero-content {
+                gap: 18px;
+            }
+
+            .badge {
+                margin-bottom: 12px;
             }
 
             .hero h1 {
-                font-size: 38px;
+                font-size: 32px;
+                margin-bottom: 12px;
             }
 
             .hero-description {
-                font-size: 15px;
+                font-size: 14.5px;
+                margin-bottom: 18px;
+            }
+
+            .hero-buttons {
+                gap: 10px;
             }
 
             .heart-card {
-                width: 250px;
-                height: 250px;
+                width: 190px;
+                height: 190px;
             }
 
             .circle.one {
-                width: 240px;
-                height: 240px;
+                width: 184px;
+                height: 184px;
             }
 
             .circle.two {
-                width: 180px;
-                height: 180px;
+                width: 140px;
+                height: 140px;
             }
 
             .circle.three {
-                width: 120px;
-                height: 120px;
+                width: 96px;
+                height: 96px;
             }
 
             .heart {
-                font-size: 55px;
+                font-size: 42px;
             }
 
             .floating-card {
-                font-size: 11px;
-                padding: 9px 12px;
+                font-size: 10px;
+                padding: 7px 10px;
+            }
+
+            /* الكروت العائمة كانت بتتطبق على القلب لما الحجم يصغر */
+            .floating-card.card-one {
+                top: -4px;
+                right: -6px;
+            }
+
+            .floating-card.card-two {
+                bottom: 4px;
+                left: -6px;
             }
 
             .section-header h2 {
@@ -936,7 +964,7 @@
                     <a href="#home">الرئيسية</a>
                 </li>
                 <li>
-                    <a href="./profile.html">صفحتى</a>
+                    <a href="./profile.html">صفحتي</a>
                 </li>
 
                 <li>

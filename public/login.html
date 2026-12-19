@@ -247,6 +247,14 @@
     color:var(--zf-ink-soft);
   }
 
+  /* لينك نسيت كلمة المرور تحت خانة الباسورد */
+  .auth-forgot{
+    margin:-6px 0 18px;
+    text-align:left;
+    font-size:13.5px;
+  }
+  .auth-forgot a{font-weight:600;}
+
   /* ---------- Responsive ---------- */
   @media (max-width:480px){
     .auth-card{padding:32px 22px;border-radius:var(--zf-radius-md);}
@@ -278,9 +286,9 @@
 
     <form id="loginForm" novalidate>
       <div class="form-group">
-        <label for="email">البريد الإلكتروني</label>
-        <input type="email" id="email" name="email" placeholder="example@email.com" autocomplete="email" required>
-        <span class="field-error" id="emailError">يرجى إدخال بريد إلكتروني صحيح</span>
+        <label for="email">البريد الإلكتروني أو رقم الهاتف</label>
+        <input type="text" id="email" name="email" placeholder="example@email.com أو 01xxxxxxxxx" autocomplete="username" required>
+        <span class="field-error" id="emailError">أدخل بريد إلكتروني صحيح أو رقم هاتف صحيح</span>
       </div>
 
       <div class="form-group has-toggle">
@@ -295,6 +303,10 @@
           </button>
         </div>
         <span class="field-error" id="passwordError">كلمة المرور مطلوبة</span>
+      </div>
+
+      <div class="auth-forgot">
+        <a href="./forgot-password.html">نسيت كلمة المرور؟</a>
       </div>
 
       <button type="submit" class="btn btn-primary w-100" id="submitBtn">
@@ -356,11 +368,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const validate = () => {
     let valid = true;
-    const emailVal = emailInput.value.trim();
-    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
-    emailInput.classList.toggle('is-invalid', !emailOk);
-    emailError.classList.toggle('show', !emailOk);
-    if (!emailOk) valid = false;
+    const identifier = emailInput.value.trim();
+
+    // الخانة بتقبل بريد إلكتروني أو رقم تليفون مصري
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier);
+    const digitsOnly = identifier.replace(/[\s-]/g, '');
+    const isPhone = /^(?:\+?20|0)?1[0-9]{9}$/.test(digitsOnly);
+    const identifierOk = isEmail || isPhone;
+
+    emailInput.classList.toggle('is-invalid', !identifierOk);
+    emailError.classList.toggle('show', !identifierOk);
+    if (!identifierOk) valid = false;
 
     const pwOk = passwordInput.value.length > 0;
     passwordInput.classList.toggle('is-invalid', !pwOk);
