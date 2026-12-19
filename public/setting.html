@@ -3,41 +3,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#1a5c38">
-  <title>إعدادات حسابي | زلفة</title>
+  <meta name="theme-color" content="#7C2D3F">
+  <title>إعدادات حسابي | زُلفى</title>
   <style>
     :root {
       font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
-      color: #17231c;
-      background: #f2f5f3;
+      color: #2B2320;
+      background: #FAF7F3;
       font-synthesis: none;
-      --green: #1a5c38;
-      --green-dark: #124428;
-      --green-pale: #f0f8f4;
-      --border: #e1e9e4;
-      --muted: #6b7280;
+      --green: #7C2D3F;
+      --green-dark: #5E2130;
+      --green-pale: #F6E9EC;
+      --border: #E9E1D8;
+      --muted: #6E6259;
       --surface: #fff;
-      --clr-primary: #1e4fa3;
-      --clr-primary-h: #163b80;
-      --clr-primary-lt: #dce8f9;
-      --clr-border-focus: #3a7bd5;
-      --clr-accent: #2e8b57;
+      --clr-primary: #7C2D3F;
+      --clr-primary-h: #5E2130;
+      --clr-primary-lt: #F6E9EC;
+      --clr-border-focus: #A85B6C;
+      --clr-accent: #7C2D3F;
       --clr-danger: #c0392b;
       --clr-danger-lt: #fdecea;
-      --clr-text: #1a2535;
-      --clr-text-muted: #5a6a7a;
-      --clr-label: #2c3e50;
-      --clr-form-border: #d1dce8;
+      --clr-text: #2B2320;
+      --clr-text-muted: #6E6259;
+      --clr-label: #2B2320;
+      --clr-form-border: #D8CCC0;
     }
 
     * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
     body { margin: 0; min-height: 100vh; overflow-x: hidden; }
     body[data-profile-model="Female"] {
-      --clr-primary: #6b2d5e;
-      --clr-primary-h: #541f49;
-      --clr-primary-lt: #f3e8f1;
-      --clr-border-focus: #6b2d5e;
+      --clr-primary: #7C2D3F;
+      --clr-primary-h: #5E2130;
+      --clr-primary-lt: #F6E9EC;
+      --clr-border-focus: #A85B6C;
       --clr-form-border: #ddd0da;
       --clr-label: #2c1e29;
       --clr-text-muted: #6b5f68;
@@ -414,10 +414,14 @@
       .radio-item, .checkbox-item { padding: 9px 10px; font-size: .84rem; }
     }
   </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/brand.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">زلفة <span style="font-size:.8rem;font-weight:500;opacity:.8">| إعدادات الحساب</span></div>
+    <div class="brand">زُلفى <span style="font-size:.8rem;font-weight:500;opacity:.8">| إعدادات الحساب</span></div>
     <div class="top-actions">
       <a class="top-link" href="./profile.html">العودة للملفات</a>
       <button class="logout" id="logoutButton" type="button">تسجيل الخروج</button>
@@ -456,7 +460,7 @@
           <div class="public-card" id="publicCard">
             <div class="public-copy">
               <strong>اسمح بعرض استمارتي</strong>
-              <p id="publicHelp">لما تفعّل الخيار ده، استمارتك تبقى ظاهرة لبقية المستخدمين المسجلين في زلفة، من غير بيانات التواصل (الإيميل والتليفون). تقدر تقفله في أي وقت.</p>
+              <p id="publicHelp">لما تفعّل الخيار ده، استمارتك تبقى ظاهرة لبقية المستخدمين المسجلين في زُلفى، من غير بيانات التواصل (الإيميل والتليفون). تقدر تقفله في أي وقت.</p>
             </div>
             <label class="public-switch" for="publicToggle">
               <input type="checkbox" id="publicToggle" name="public" role="switch" aria-describedby="publicHelp">

@@ -38,19 +38,19 @@
   --gray:       #6b7280;
   --gray-lt:    #f3f4f6;
 
-  --bg:         #f2f5f3;
+  --bg:         #FAF7F3;
   --surface:    #ffffff;
-  --surface-2:  #f8faf9;
-  --border:     #e3e9e6;
-  --border-2:   #c8d5d0;
-  --text:       #111827;
-  --text-mid:   #374151;
-  --text-muted: #6b7280;
+  --surface-2:  #FCFAF7;
+  --border:     #E9E1D8;
+  --border-2:   #D8CCC0;
+  --text:       #2B2320;
+  --text-mid:   #5A4F49;
+  --text-muted: #6E6259;
 
-  --accent:      var(--green);
-  --accent-mid:  var(--green-mid);
-  --accent-lt:   var(--green-lt);
-  --accent-pale: var(--green-pale);
+  --accent:      #7C2D3F;
+  --accent-mid:  #5E2130;
+  --accent-lt:   #F6E9EC;
+  --accent-pale: #FAF7F3;
 
   /* Radius scale: controls 10 · cards 18 · sheets 22 · pills 999 */
   --radius:    10px;
@@ -64,7 +64,7 @@
   /* Eight-point star tile (khatam) — the one decorative motif, used only on
      the card top, the modal header and the filter header at very low opacity. */
   --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M11 11h22v22H11zM22 6.44l15.56 15.56L22 37.56 6.44 22z' fill='none' stroke='white' stroke-opacity='.11' stroke-width='1'/%3E%3C/svg%3E");
-  --brand-grad: linear-gradient(140deg, var(--green-deep) 0%, var(--green-mid) 100%);
+  --brand-grad: linear-gradient(140deg, #5E2130 0%, #7C2D3F 100%);
 
   /* ── Fluid layout tokens (desktop values are the original ones) ── */
   --page-pad:    clamp(12px, 3.2vw, 20px);
@@ -114,14 +114,14 @@ select:focus-visible { outline: 3px solid rgba(26,92,56,.35); outline-offset: 2p
    HEADER
 ═══════════════════════════════════ */
 .header {
-  background: linear-gradient(180deg, #1d6440 0%, var(--green) 100%);
+  background: linear-gradient(180deg, #5E2130 0%, #7C2D3F 100%);
   color: #fff;
   padding: var(--safe-top) max(var(--header-pad), var(--safe-right)) 0 max(var(--header-pad), var(--safe-left));
   position: sticky;
   top: 0;
   z-index: 200;
   /* thin brass rule under the header + soft drop shadow */
-  box-shadow: 0 1px 0 rgba(217,172,82,.6), 0 6px 20px rgba(9,32,20,.18);
+  box-shadow: 0 1px 0 rgba(217,172,82,.6), 0 6px 20px rgba(43,35,32,.18);
 }
 .header-inner {
   max-width: 1200px;
@@ -461,7 +461,7 @@ select:focus-visible { outline: 3px solid rgba(26,92,56,.35); outline-offset: 2p
   min-width: 0;
 }
 @media (hover: hover) {
-  .card:hover { box-shadow: var(--shadow-lg); transform: translateY(-3px); border-color: var(--green-lt); }
+  .card:hover { box-shadow: var(--shadow-lg); transform: translateY(-3px); border-color: var(--accent-lt); }
 }
 .card-top {
   background: var(--pattern), var(--brand-grad);
@@ -1005,8 +1005,8 @@ select:focus-visible { outline: 3px solid rgba(26,92,56,.35); outline-offset: 2p
 }
 /* Profile-code block in the modal */
 .id-section{
-  color: rgb(238, 232, 232)  ;
-  background-color: #111827;
+  color: #FCFAF7;
+  background-color: #2B2320;
   padding: 12px;
   border-radius: 14px;
   display: flex;
@@ -1018,19 +1018,19 @@ select:focus-visible { outline: 3px solid rgba(26,92,56,.35); outline-offset: 2p
   margin-bottom: 20px;
 }
 .id-section button {
-  background-color: #29a31e;
-  color: white;
+  background-color: #7C2D3F;
+  color: #fff;
   width: 100px;
   height: 30px;
   border-radius: 10px;
-  border: 2px solid #111827;
+  border: 2px solid #2B2320;
   font-family: inherit;
   font-size: .8rem;
   font-weight: 600;
   cursor: pointer;
 }
 .id-section button:hover{
-  background-color: #1e8a52;
+  background-color: #5E2130;
   cursor: pointer;
   transform: scale(1.05);
   transition: all 0.3s;
@@ -1039,7 +1039,7 @@ select:focus-visible { outline: 3px solid rgba(26,92,56,.35); outline-offset: 2p
   font-size: .95rem;
   max-width: 100%;
   overflow-wrap: anywhere;
-  color: #e5ece8;
+  color: #FCFAF7;
   background: none;
   padding: 0;
   margin: 0;
@@ -1354,6 +1354,7 @@ select:focus-visible { outline: 3px solid rgba(26,92,56,.35); outline-offset: 2p
 }
 </style>
 
+<link rel="stylesheet" href="css/brand.css">
 </head>
 <body>
 

@@ -27,7 +27,7 @@ const newRequestEmail = ({ name, url }) => {
                                 style="background:#ddf3e5;padding:30px;">
 
                                 <h1 style="color:#246b49;margin:0;font-size:30px;">
-                                    زلفة 💚
+                                    زُلفى 💚
                                 </h1>
 
                                 <p style="color:#47785d;margin:10px 0 0;font-size:14px;">
@@ -51,7 +51,7 @@ const newRequestEmail = ({ name, url }) => {
 
                                 <p style="font-size:16px;line-height:2;">
                                     يسعدنا إخبارك بأنه تم إرسال طلب زواج
-                                    جديد إليك من أحد أعضاء منصة زلفة.
+                                    جديد إليك من أحد أعضاء منصة زُلفى.
                                 </p>
 
                                 <p style="font-size:16px;line-height:2;">
@@ -74,7 +74,7 @@ const newRequestEmail = ({ name, url }) => {
                                                 border-radius:8px;
                                                 font-size:16px;
                                                 font-weight:bold;">
-                                                زيارة منصة زلفة
+                                                زيارة منصة زُلفى
                                             </a>
 
                                         </td>
@@ -93,7 +93,7 @@ const newRequestEmail = ({ name, url }) => {
                             <td align="center"
                                 style="background:#f2f8f3;padding:20px;color:#64816d;font-size:13px;line-height:2;">
 
-                                مع تحيات فريق زلفة 💚
+                                مع تحيات فريق زُلفى 💚
 
                                 <br>
 

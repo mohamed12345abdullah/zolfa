@@ -9,26 +9,26 @@
 }
 
 :root {
-    --clr-bg:         #f0f4f8;
+    --clr-bg:         #FAF7F3;
     --clr-surface:    #ffffff;
-    --clr-border:     #d1dce8;
-    --clr-border-focus: #3a7bd5;
+    --clr-border:     #E9E1D8;
+    --clr-border-focus: #A85B6C;
 
-    --clr-primary:    #1e4fa3;
-    --clr-primary-h:  #163b80;
-    --clr-primary-lt: #dce8f9;
+    --clr-primary:    #7C2D3F;
+    --clr-primary-h:  #5E2130;
+    --clr-primary-lt: #F6E9EC;
 
-    --clr-accent:     #2e8b57;
-    --clr-accent-h:   #236b43;
+    --clr-accent:     #7C2D3F;
+    --clr-accent-h:   #5E2130;
 
     --clr-danger:     #c0392b;
     --clr-danger-lt:  #fdecea;
     --clr-success:    #1a7a45;
     --clr-success-lt: #d4edda;
 
-    --clr-text:       #1a2535;
-    --clr-text-muted: #5a6a7a;
-    --clr-label:      #2c3e50;
+    --clr-text:       #2B2320;
+    --clr-text-muted: #6E6259;
+    --clr-label:      #2B2320;
 
     --radius-sm:  6px;
     --radius-md:  10px;
@@ -72,7 +72,7 @@ body {
 .form-header {
     text-align: center;
     padding: 36px 24px 28px;
-    background: linear-gradient(135deg, var(--clr-primary) 0%, #2563c4 100%);
+    background: linear-gradient(135deg, var(--clr-primary) 0%, #A85B6C 100%);
     border-radius: var(--radius-lg);
     color: #fff;
     margin-bottom: 28px;
@@ -137,7 +137,7 @@ body {
 
 .progress-bar {
     height: 100%;
-    background: linear-gradient(90deg, var(--clr-primary), var(--clr-accent));
+    background: linear-gradient(90deg, var(--clr-primary), var(--clr-primary-light, #A85B6C));
     border-radius: 99px;
     transition: width 0.4s cubic-bezier(.4,0,.2,1);
     width: 12.5%;
@@ -517,7 +517,7 @@ select[disabled] {
 }
 
 .btn-submit {
-    background: linear-gradient(135deg, var(--clr-accent), #25a065);
+    background: linear-gradient(135deg, var(--clr-primary), #A85B6C);
     color: #fff;
     margin-right: auto;
     box-shadow: var(--shadow-sm);
@@ -526,7 +526,7 @@ select[disabled] {
 }
 
 .btn-submit:hover:not(:disabled) {
-    background: linear-gradient(135deg, var(--clr-accent-h), #1e8752);
+    background: linear-gradient(135deg, var(--clr-primary-h), #7C2D3F);
     box-shadow: var(--shadow-md);
     transform: translateY(-1px);
 }

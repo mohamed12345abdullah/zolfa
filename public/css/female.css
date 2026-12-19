@@ -2,22 +2,22 @@
    DESIGN TOKENS — Female form (warm rose + deep green)
    ============================================================ */
 :root {
-    --clr-primary:      #6b2d5e;
-    --clr-primary-h:    #541f49;
-    --clr-primary-lt:   #f3e8f1;
-    --clr-accent:       #2e8b57;
-    --clr-accent-h:     #236b43;
+    --clr-primary:      #7C2D3F;
+    --clr-primary-h:    #5E2130;
+    --clr-primary-lt:   #F6E9EC;
+    --clr-accent:       #7C2D3F;
+    --clr-accent-h:     #5E2130;
     --clr-danger:       #c0392b;
     --clr-danger-lt:    #fdecea;
     --clr-success:      #1a7a45;
     --clr-success-lt:   #d4edda;
-    --clr-bg:           #f8f4f7;
+    --clr-bg:           #FAF7F3;
     --clr-surface:      #ffffff;
-    --clr-border:       #ddd0da;
-    --clr-border-focus: #6b2d5e;
-    --clr-text:         #1a1520;
-    --clr-text-muted:   #6b5f68;
-    --clr-label:        #2c1e29;
+    --clr-border:       #E9E1D8;
+    --clr-border-focus: #A85B6C;
+    --clr-text:         #2B2320;
+    --clr-text-muted:   #6E6259;
+    --clr-label:        #2B2320;
     --radius-sm:        6px;
     --radius-md:        10px;
     --radius-lg:        16px;
@@ -45,7 +45,7 @@ body {
 .form-header {
     text-align: center;
     padding: 36px 24px 28px;
-    background: linear-gradient(135deg, var(--clr-primary) 0%, #8b3a7a 100%);
+    background: linear-gradient(135deg, var(--clr-primary) 0%, #A85B6C 100%);
     border-radius: var(--radius-lg);
     color: #fff;
     margin-bottom: 28px;
@@ -82,7 +82,7 @@ body {
 }
 .progress-bar {
     height: 100%;
-    background: linear-gradient(90deg, var(--clr-primary), var(--clr-accent));
+    background: linear-gradient(90deg, var(--clr-primary), #A85B6C);
     border-radius: 99px;
     transition: width .4s cubic-bezier(.4,0,.2,1);
     width: 11.11%;
@@ -222,7 +222,7 @@ input[disabled], select[disabled] { background: var(--clr-bg); color: var(--clr-
 .btn-secondary:hover:not(:disabled) { background: var(--clr-primary-lt); }
 .btn-ghost { background: transparent; color: var(--clr-text-muted); border: 1.5px solid var(--clr-border); font-size: .82rem; padding: 10px 16px; }
 .btn-ghost:hover { background: var(--clr-danger-lt); color: var(--clr-danger); border-color: var(--clr-danger); }
-.btn-submit { background: linear-gradient(135deg, var(--clr-accent), #25a065); color: #fff; margin-right: auto; padding: 13px 32px; font-size: 1rem; }
+.btn-submit { background: linear-gradient(135deg, var(--clr-primary), #A85B6C); color: #fff; margin-right: auto; padding: 13px 32px; font-size: 1rem; }
 .btn-submit:hover:not(:disabled) { box-shadow: var(--shadow-md); transform: translateY(-1px); }
 
 /* ============================================================ HIDDEN */
