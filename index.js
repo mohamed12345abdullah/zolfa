@@ -120,20 +120,21 @@ app.use((err, req, res, next) => {
 });
 
 // Database connection and server startup
-(async () => {
-  try {
-    await connectMongoose.connectDB();
-    app.listen(port, () => {
-      Logger.info(`  Server is running on port ${port}`);
-    });
-  } catch (error) {
-    Logger.error("Failed to start server:", {
-      error: error.message,
-      stack: error.stack
-    });
-    process.exit(1);
-  }
-})();
+// السيرفر بيبدأ يسمع على البورت على طول، والاتصال بقاعدة البيانات بيكمل
+// في الخلفية. قبل كده كان app.listen جوه await connectDB، فأي بطء أو
+// تعطل في مونجو كان بيخلي الموقع كله (حتى الصفحات الثابتة زي index.html)
+// ما يشتغلش أو يرجّع 500.
+const server = app.listen(port, () => {
+  Logger.info(`  Server is running on port ${port}`);
+});
+
+connectMongoose.connectDB().catch((error) => {
+  // مش بنقفل السيرفر: الصفحات الثابتة والـ API اللي مش محتاج داتابيز
+  // لازم يفضلوا شغالين حتى لو الداتابيز وقعت أو اتأخرت
+  Logger.error("MongoDB connection failed, server keeps serving static pages", {
+    error: error.message
+  });
+});
 
  
 module.exports = app;
