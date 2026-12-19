@@ -36,8 +36,13 @@ const userSchema = new mongoose.Schema({
     },
     phone:{
         type: String,
-        required: [true, 'phone is required'],
+        // التليفون مش إلزامي: حساب جوجل بيبدأ من غير تليفون،
+        // والتليفون بيتضاف بعدين من صفحة الإعدادات
+        required: false,
         unique: true,
+        // sparse علشان أكتر من مستخدم من غير تليفون ميتعارضوش
+        // على نفس قيمة unique
+        sparse: true,
         trim: true,
         match: [/^01[0-9]{9}$/, 'phone is invalid']
     },
