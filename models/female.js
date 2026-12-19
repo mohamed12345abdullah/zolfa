@@ -12,7 +12,13 @@ const femaleSchema = new mongoose.Schema({
         },
         birthDate: {
             type: Date,
-            required: [true, "birth date is required"]
+            required: [true, "birth date is required"],
+            // تاريخ ميلاد في المستقبل مش منطقي، وكان بيدخل الداتابيز
+            // ويظهر في القايمة "0 سنة" وفي أول الترتيب
+            validate: {
+                validator: (value) => !value || value.getTime() <= Date.now(),
+                message: "تاريخ الميلاد لا يمكن أن يكون في المستقبل"
+            }
         },
         nationality: {
             type: String,

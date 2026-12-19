@@ -7,6 +7,7 @@ const AppError = require("../utils/AppError");
 const auth = require("../middlewares/jwt");
 const Guest = require("../models/guest");
 const { hideAccountContacts, hideAccountContactsInList } = require("../utils/userView");
+const { assertBirthDateNotFuture, toFormError } = require("../utils/formValidation");
 const  sendEmail  = require("../utils/sendEmail");
 const { pluralize } = require("mongoose");
 
@@ -494,6 +495,10 @@ const updateMyData = asyncHandler(async (req, res) => {
         throw new AppError("لا توجد بيانات لتحديثها", 400);
     }
 
+    // تاريخ الميلاد في المستقبل بيترفض هنا كمان: الحفظ بيمشي على
+    // validators الموديل، بس الرسالة بتطلع عربية و 400 بدل 500
+    assertBirthDateNotFuture(profileData);
+
     if (submittedFields.includes("public")) {
         if (typeof profileData.public !== "boolean") {
             throw new AppError("قيمة خيار عرض الاستمارة غير صالحة", 400);
@@ -504,7 +509,12 @@ const updateMyData = asyncHandler(async (req, res) => {
     submittedFields
         .filter(field => editableFields.includes(field))
         .forEach(field => profile.set(field, profileData[field]));
-    await profile.save();
+
+    try {
+        await profile.save();
+    } catch (error) {
+        throw toFormError(error);
+    }
 
     const updatedUser = await User.findById(user._id)
         .select("name email phone profileModel profileRef")

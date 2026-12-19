@@ -4,6 +4,7 @@ const User = require('../models/user');
 const asyncHandler = require('../utils/asyncHandler');
 const { readPagination, paginationMeta } = require('../utils/pagination');
 const { isPrivileged } = require('../utils/userView');
+const { assertBirthDateNotFuture, toFormError } = require('../utils/formValidation');
 
 const addMaleForm = asyncHandler(async (req, res) => {
 
@@ -15,7 +16,14 @@ const addMaleForm = asyncHandler(async (req, res) => {
             message: "لديك استمارة مسجّلة بالفعل، مش ممكن إنشاء استمارة تانية بنفس الحساب"
         });
     }
-    const male = await Male.create(maleData);
+    assertBirthDateNotFuture(maleData);
+
+    let male;
+    try {
+        male = await Male.create(maleData);
+    } catch (error) {
+        throw toFormError(error);
+    }
     user.profileRef = male._id;
     user.profileModel = "Male";
 
@@ -32,7 +40,14 @@ const addMaleForm = asyncHandler(async (req, res) => {
  
 const editMaleForm = asyncHandler(async (req, res) => {
     const maleData = req.body;
-    const male = await Male.findByIdAndUpdate(req.params.id, maleData);
+    assertBirthDateNotFuture(maleData);
+
+    let male;
+    try {
+        male = await Male.findByIdAndUpdate(req.params.id, maleData);
+    } catch (error) {
+        throw toFormError(error);
+    }
     res.status(200).json(male);
 });
 

@@ -5,6 +5,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const AppError = require('../utils/AppError');
 const { readPagination, paginationMeta } = require('../utils/pagination');
 const { isPrivileged } = require('../utils/userView');
+const { assertBirthDateNotFuture, toFormError } = require('../utils/formValidation');
 
 // الاستمارة مالهاش حقل "صاحب" جوه الموديل، فالعلاقة موجودة في User.profileRef.
 // الدالة دي بتتأكد إن المستخدم الحالي هو صاحب الاستمارة أو أدمن،
@@ -41,7 +42,14 @@ const addFemaleForm = asyncHandler(async (req, res) => {
             message: "لديك استمارة مسجّلة بالفعل، مش ممكن إنشاء استمارة تانية بنفس الحساب"
         });
     }
-    const female = await Female.create(femaleData);
+    assertBirthDateNotFuture(femaleData);
+
+    let female;
+    try {
+        female = await Female.create(femaleData);
+    } catch (error) {
+        throw toFormError(error);
+    }
 
     user.profileRef = female._id;
     user.profileModel = "Female";
@@ -64,7 +72,14 @@ const editFemaleForm = asyncHandler(async (req, res) => {
     delete femaleData.deleted;
     delete femaleData._id;
 
-    const female = await Female.findByIdAndUpdate(req.params.id, femaleData, { new: true });
+    assertBirthDateNotFuture(femaleData);
+
+    let female;
+    try {
+        female = await Female.findByIdAndUpdate(req.params.id, femaleData, { new: true });
+    } catch (error) {
+        throw toFormError(error);
+    }
     res.status(200).json({
         success: true,
         message: "Female form updated successfully",

@@ -166,9 +166,13 @@ function calcAge(birthDate) {
   if (!birthDate) return null;
   const bd = new Date(birthDate);
   const now = new Date();
+  if (Number.isNaN(bd.getTime())) return null;
   let age = now.getFullYear() - bd.getFullYear();
   const m = now.getMonth() - bd.getMonth();
   if (m < 0 || (m === 0 && now.getDate() < bd.getDate())) age--;
+  // تاريخ ميلاد في المستقبل (سجل قديم غلط) مالوش عمر: بنعرض "—"
+  // بدل ما نعرض 0، وبيتحط في آخر الترتيب
+  if (!Number.isFinite(age) || age < 0) return null;
   return age;
 }
 
@@ -385,7 +389,11 @@ function sortAndRender() {
   const getVal = (d, col) => {
     switch (col) {
       case "name":     return (d.basicInfo?.name || "").toLowerCase();
-      case "age":      return calcAge(d.basicInfo?.birthDate) || 0;
+      case "age": {
+        // اللي مالوش عمر صالح (تاريخ مستقبلي) بيروح آخر الترتيب
+        const age = calcAge(d.basicInfo?.birthDate);
+        return age === null ? 9999 : age;
+      }
       case "nationality": return d.basicInfo?.nationality || "";
       case "education":   return d.educationAndWork?.education || "";
       case "job":         return d.educationAndWork?.job || "";

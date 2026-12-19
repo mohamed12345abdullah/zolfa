@@ -2852,9 +2852,13 @@ function flatten(u) {
 function calcAge(bd) {
   if (!bd) return null;
   const d = new Date(bd), n = new Date();
+  if (Number.isNaN(d.getTime())) return null;
   let a = n.getFullYear() - d.getFullYear();
   if (n.getMonth() - d.getMonth() < 0 ||
      (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) a--;
+  // تاريخ ميلاد في المستقبل (سجل قديم غلط) مالوش عمر: بنعرض "—"
+  // بدل ما نعرض 0 أو رقم سالب
+  if (!Number.isFinite(a) || a < 0) return null;
   return a;
 }
 function sv(v) {
