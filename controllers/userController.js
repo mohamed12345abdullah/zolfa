@@ -249,6 +249,10 @@ const getApprovedUsers = asyncHandler(async (req, res) => {
             }
         },
         { $unwind: { path: '$profile', preserveNullAndEmptyArrays: true } },
+        // قائمة التصفح بتحترم سويتش "إخفاء استمارتي": الاستمارة اللي
+        // صاحبها قافله مش بتظهر لحد. الافتراضي بقى ظاهرة، فاللي مش
+        // بيلمس السويتش بيفضل ظاهر زي الأول.
+        { $match: { 'profile.public': true } },
         { $match: profileFilter },
         {
             $addFields: {

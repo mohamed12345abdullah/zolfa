@@ -304,9 +304,11 @@ const femaleSchema = new mongoose.Schema({
         }
     },
 
+    // الاستمارة ظاهرة للمستخدمين المسجلين بالافتراضي، وصاحبها هو اللي
+    // بيخفيها من سويتش "إخفاء استمارتي" في الإعدادات.
     public: {
         type: Boolean,
-        default: false
+        default: true
     },
 
     deleted: {
