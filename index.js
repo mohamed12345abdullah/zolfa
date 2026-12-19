@@ -21,10 +21,22 @@ app.use(cors());
 app.use(passport.initialize());
 
 // Logging middleware
+// بنخفي أي حقل فيه باسورد أو توكن قبل ما يتطبع، لأن اللوج كان بيطبع
+// الـ body كامل وكان بيحتوي على كلمة المرور في طلبات التسجيل والدخول
+const SENSITIVE_FIELDS = ['password', 'confirmPassword', 'currentPassword', 'newPassword', 'token'];
+const redactBody = (body) => {
+  if (!body || typeof body !== 'object') return body;
+  return Object.fromEntries(
+    Object.entries(body).map(([key, value]) =>
+      SENSITIVE_FIELDS.includes(key) ? [key, '***'] : [key, value]
+    )
+  );
+};
+
 app.use((req, res, next) => {
   Logger.info(`${req.method} ${req.path}`, { 
     query: req.query, 
-    body: req.body, 
+    body: redactBody(req.body), 
     ip: req.ip 
   });
   next();

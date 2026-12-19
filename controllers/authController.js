@@ -6,7 +6,7 @@ const crypto = require('crypto');
 const sendEmail = require('../utils/sendEmail');
 const asyncHandler = require('../utils/asyncHandler');
 const AppError = require('../utils/AppError');
-const { generateToken, verifyToken } = require('../middlewares/jwt');
+const { generateToken, verifyToken, generateChangePasswordToken, verifyChangePasswordToken } = require('../middlewares/jwt');
 const path = require('path');
 const fs = require('fs').promises;
 const Logger = require('../utils/logger');
@@ -71,6 +71,18 @@ const sendVerificationChangePasswordEmail = async (email, name, verificationUrl)
         return new AppError('Failed to send verification email. Please try again', 500);
     }
 };  
+
+// بترجع صفحة من مجلد email/responses بعد استبدال القيم اللي جوها
+const renderEmailPage = async (res, fileName, replacements = {}) => {
+    let html = await fs.readFile(
+        path.join(__dirname, `../public/email/responses/${fileName}`),
+        'utf8'
+    );
+    Object.entries(replacements).forEach(([key, value]) => {
+        html = html.replace(key, value);
+    });
+    return res.end(html);
+};
 
 const authController = {
     // تسجيل مستخدم جديد
@@ -144,6 +156,7 @@ register: asyncHandler(async (req, res) => {
             email = normalizePhone(email);
         }
         let user = await User.findOne({ [type]: email })
+        .select('+password')
         .populate('profileRef')
         .populate('requestsReceived')
   
@@ -153,8 +166,6 @@ register: asyncHandler(async (req, res) => {
         if (!(await user.comparePassword(password)) ) {
             throw new AppError('wrong password', 401);
         }
-        console.log(user);
-  
         
         // إنشاء توكن جديد وتحديث التوكن القديم
         const authToken = generateToken({ id: user._id },rememberMe?  '':'1d');
@@ -166,6 +177,9 @@ register: asyncHandler(async (req, res) => {
             await user.populate('profileRef')
                     // .populate('requestsReceived');
         }
+
+        // بنشيل الهاش من الأوبجكت قبل ما يترجع في الـ response
+        user.password = undefined;
         
         res.status(200).json({
             success: true,
@@ -187,10 +201,11 @@ register: asyncHandler(async (req, res) => {
             }
             const { email} = decoded;
             const existingUser=await User.findOne({email});
-            console.log("exist user ",existingUser);
             
+            if (!existingUser) {
+                throw new AppError('user not found', 404);
+            }
 
-            
             existingUser.isVerified = true;
             await existingUser.save();
             
@@ -249,8 +264,8 @@ register: asyncHandler(async (req, res) => {
             });
         }
     
-        // نولد التوكن
-        const verificationToken = await generateToken({ email }, '30m');
+        // نولد توكن خاص بتغيير الباسورد (سر تاني + صلاحية 15 دقيقة + غرض محدد)
+        const verificationToken = generateChangePasswordToken(email);
     
         // نحفظ في الداتا بيز إن فيه توكن مستخدم
         user.resetPasswordTokenUsed = false;
@@ -273,96 +288,88 @@ register: asyncHandler(async (req, res) => {
 
     verifyChangePassword: asyncHandler(async (req, res) => {
         const { token } = req.query;
-    
-        const decoded = verifyToken(token);
-        if (!decoded) {
-            let errorPage=await fs.readFile(
-                path.join(__dirname, '../public/email/responses/error.html'),
-                'utf8'
-            );
-            errorPage=errorPage.replace('{{errorMessage}}', 'رابط غير صالح أو منتهي الصلاحية');
-            res.end(errorPage);
-            return;
+
+        let decoded;
+        try {
+            decoded = verifyChangePasswordToken(token);
+        } catch (error) {
+            return renderEmailPage(res, 'error.html', {
+                '{{errorMessage}}': 'رابط غير صالح أو منتهي الصلاحية'
+            });
         }
-    
+
+        // حماية إضافية: لو مفيش إيميل جوه التوكن مش بنكمل
+        // (قبل كده كان findOne({ email: undefined }) بيرجع أول مستخدم في الداتابيز)
+        if (!decoded.email) {
+            return renderEmailPage(res, 'error.html', {
+                '{{errorMessage}}': 'رابط غير صالح أو منتهي الصلاحية'
+            });
+        }
+
         const { email } = decoded;
         const user = await User.findOne({ email });
-    
-        if (!user || user.resetPasswordTokenUsed ) {
-            let errorPage=await fs.readFile(
-                path.join(__dirname, '../public/email/responses/error.html'),
-                'utf8'
-            );
-            errorPage=errorPage.replace('{{errorMessage}}', 'رابط غير صالح أو منتهي الصلاحية');
-            res.end(errorPage);
-            return;
+
+        if (!user || user.resetPasswordTokenUsed) {
+            return renderEmailPage(res, 'error.html', {
+                '{{errorMessage}}': 'رابط غير صالح أو منتهي الصلاحية'
+            });
         }
-    
+
         // نعرض صفحة تغيير الباسورد
-        let changePasswordPage = await fs.readFile(
-            path.join(__dirname, '../public/email/responses/changePasswordPage.html'),
-            'utf8'
-        );
-    
-        changePasswordPage = changePasswordPage.replace('{{name}}', user.name);
-        changePasswordPage = changePasswordPage.replace('{{verificationUrl}}', `${process.env.BASE_URL}/api/auth/changePassword?token=${token}`);
-        changePasswordPage = changePasswordPage.replace('{{year}}', new Date().getFullYear().toString());
-    
-        res.end(changePasswordPage);
+        return renderEmailPage(res, 'changePasswordPage.html', {
+            '{{verificationUrl}}': `${process.env.BASE_URL}/api/auth/changePassword?token=${token}`
+        });
     }),
     
 
     changePassword: asyncHandler(async (req, res) => {
         const { token } = req.query;
-    
-        const decoded = verifyToken(token);
-        if (!decoded) {
-            let errorPage=await fs.readFile(
-                path.join(__dirname, '../public/email/responses/error.html'),
-                'utf8'
-            );
-            errorPage=errorPage.replace('{{errorMessage}}', 'رابط غير صالح أو منتهي الصلاحية');
-            res.end(errorPage);
-            return;
+
+        let decoded;
+        try {
+            decoded = verifyChangePasswordToken(token);
+        } catch (error) {
+            return renderEmailPage(res, 'error.html', {
+                '{{errorMessage}}': 'رابط غير صالح أو منتهي الصلاحية'
+            });
         }
-    
+
+        if (!decoded.email) {
+            return renderEmailPage(res, 'error.html', {
+                '{{errorMessage}}': 'رابط غير صالح أو منتهي الصلاحية'
+            });
+        }
+
         const { email } = decoded;
         const user = await User.findOne({ email });
-    
-        if (!user || user.resetPasswordTokenUsed ) {
-            let errorPage=await fs.readFile(
-                path.join(__dirname, '../public/email/responses/error.html'),
-                'utf8'
-            );
-            errorPage=errorPage.replace('{{errorMessage}}', 'رابط غير صالح أو منتهي الصلاحية');
-            res.end(errorPage);
-            return;
+
+        if (!user || user.resetPasswordTokenUsed) {
+            return renderEmailPage(res, 'error.html', {
+                '{{errorMessage}}': 'رابط غير صالح أو منتهي الصلاحية'
+            });
         }
-    
+
         const { password, confirmPassword } = req.body;
-        if (password !== confirmPassword) {
-            let errorPage=await fs.readFile(
-                path.join(__dirname, '../public/email/responses/error.html'),
-                'utf8'
-            );
-            errorPage=errorPage.replace('{{errorMessage}}', 'كلمات المرور غير متطابقة');
-            res.end(errorPage);
-            return;
+
+        if (!password || password.length < 8) {
+            return renderEmailPage(res, 'error.html', {
+                '{{errorMessage}}': 'كلمة المرور لازم تكون 8 حروف أو أكتر'
+            });
         }
-    
+
+        if (password !== confirmPassword) {
+            return renderEmailPage(res, 'error.html', {
+                '{{errorMessage}}': 'كلمات المرور غير متطابقة'
+            });
+        }
+
         user.password = bcrypt.hashSync(password, 10);
         user.resetPasswordTokenUsed = true;
         await user.save();
-    
-        let successHtml = await fs.readFile(
-            path.join(__dirname, '../public/email/responses/success.html'),
-            'utf8'
-        );
-    
-        successHtml = successHtml.replace('{{message}}', 'تم تغيير كلمة المرور بنجاح');
-        successHtml = successHtml.replace('{{year}}', new Date().getFullYear().toString());
-    
-        res.end(successHtml);
+
+        return renderEmailPage(res, 'success.html', {
+            '{{message}}': 'تم تغيير كلمة المرور بنجاح'
+        });
     }),
     
 

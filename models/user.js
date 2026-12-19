@@ -22,7 +22,12 @@ const userSchema = new mongoose.Schema({
     password: {
         type: String,
         minlength: [8, 'password must be at least 8 characters long'],
-        required: [true, 'password is required']
+        required: [true, 'password is required'],
+        // الهاش بتاع كلمة المرور مش بيرجع مع أي استعلام بالافتراضي،
+        // فالـ API مش هيسرّبه بالغلط في أي response.
+        // أي مكان محتاج كلمة المرور (تسجيل الدخول مثلاً) لازم يطلبها
+        // صريح بـ .select('+password')
+        select: false
     },
     role: {
         type: String,
