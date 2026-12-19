@@ -171,6 +171,11 @@ register: asyncHandler(async (req, res) => {
         const authToken = generateToken({ id: user._id },rememberMe?  '':'1d');
         user.authToken = authToken;
         await user.save();
+
+        // التوكن بيتحفظ في الداتابيز (user.authToken) لكن مش بيرجع جوه
+        // بيانات المستخدم. الرد فيه التوكن في الحقل token فوق، والحقل
+        // اللي جوه user بيتشال هنا زي ما بنشيل الهاش بالظبط
+        user.authToken = undefined;
         if (!user) throw new AppError('User not found', 404);
         
         if(user.profileModel == 'Male' || user.profileModel == 'Female'){
@@ -180,7 +185,7 @@ register: asyncHandler(async (req, res) => {
 
         // بنشيل الهاش من الأوبجكت قبل ما يترجع في الـ response
         user.password = undefined;
-        
+
         res.status(200).json({
             success: true,
             token: authToken,

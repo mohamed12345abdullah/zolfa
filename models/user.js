@@ -46,7 +46,15 @@ const userSchema = new mongoose.Schema({
         trim: true,
         match: [/^01[0-9]{9}$/, 'phone is invalid']
     },
-    authToken: String,
+    // توكن الدخول بيتخزن في الداتابيز علشان نعرف نبطله، بس مش بيرجع مع
+    // أي استعلام بالافتراضي — نفس طريقة الهاش بتاع كلمة المرور.
+    // قبل كده كان بيرجع جوه أي response فيه بيانات المستخدم
+    // (زي /api/auth/profile)، وأي حد يشوف الرد بياخد جلسة كاملة.
+    // أي كود سيرفر محتاج التوكن ده لازم يطلبه صريح بـ .select('+authToken')
+    authToken: {
+        type: String,
+        select: false
+    },
     profileRef:{
         type: mongoose.Schema.Types.ObjectId,
         refPath: 'profileModel'
