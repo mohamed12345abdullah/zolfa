@@ -186,6 +186,11 @@ register: asyncHandler(async (req, res) => {
         // بنشيل الهاش من الأوبجكت قبل ما يترجع في الـ response
         user.password = undefined;
 
+        // الرد ده بيخص المستخدم نفسه (هو اللي سجل دخول دلوقتي)، فبنقول
+        // لميدلوير redactProfiles إن اللي بيشوف الرد هو صاحب الاستمارة،
+        // علشان يشوف بياناته كاملة زي ما هي
+        res.locals.profileViewer = user;
+
         res.status(200).json({
             success: true,
             token: authToken,

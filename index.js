@@ -72,6 +72,7 @@ app.use((req, res, next) => {
 
 // Import route handlers
 const requireDatabase = require("./middlewares/requireDatabase");
+const redactProfiles = require("./middlewares/redactProfiles");
 const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
 const statisticsRouter=require("./routes/statRouter");
@@ -87,6 +88,11 @@ app.use("/uploads", express.static("uploads"));
 // قبل كده كان أول طلب بعد أي cold start بيسأل الداتابيز قبل ما الاتصال
 // يقوم، فيرجع 500 "Operation ... buffering timed out after 10000ms".
 app.use("/api", requireDatabase);
+
+// نقطة واحدة لإخفاء البيانات الحساسة في الاستمارات (بيانات التواصل والدين
+// والصحة) عن المستخدم العادي، والأدمن والمراجعين بيشوفوا كل حاجة.
+// شوف utils/profileVisibility.js
+app.use(redactProfiles);
 
 // API Routes
 app.use("/api/auth", authRoutes);
