@@ -1772,13 +1772,16 @@ const canSendRequest = loggedProfileModel === 'Male';
    STATE
 ═══════════════════════════════════════ */
 const PER_PAGE =10;
-let allData     = [];
+let allData     = [];   // صفحة واحدة جاية من السيرفر (مفلترة ومرتبة)
 let displayed   = [];
 let currentPage = 1;
 let totalPages  = 1;
+let totalMatching = 0;  // عدد كل النتائج المطابقة للفلتر، مش الصفحة بس
 let filtersOpen = false;
 let activeTab   = 'browse';
 let activeReqTab= 'received';
+let loadToken   = 0;    // علشان نتجاهل رد قديم وصل بعد رد أحدث
+let filterTimer = null;
 
 let requestsData = { sent: [], received: [] };
 let sentUserIds  = new Set();   // _id of users we already sent a request to
@@ -1990,26 +1993,63 @@ function clearFilters() {
    GET /api/users/approved/N
    Server returns opposite gender based on auth token.
 ═══════════════════════════════════════ */
-async function loadPage(page) {
+/* الفلاتر والترتيب بقوا بيتنفذوا في السيرفر على كل الاستمارات،
+   مش على العشرة اللي في الصفحة الحالية. الدالة دي بتحوّل قيم الفلاتر
+   لباراميترات في الرابط. */
+function readFilterParams() {
+  const gv = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+
+  const params = new URLSearchParams();
+  const map = {
+    fAgeMin: 'ageMin', fAgeMax: 'ageMax', fNat: 'nationality', fEdu: 'education',
+    fCity: 'city', fMarital: 'maritalStatus', fExpat: 'expatriate', fQuran: 'quran',
+    fBearded: 'bearded', fSmoker: 'smoker', fHijab: 'hijab', fWorking: 'working'
+  };
+
+  Object.entries(map).forEach(([id, key]) => {
+    const value = gv(id);
+    if (value !== '') params.set(key, value);
+  });
+
+  params.set('sort', document.getElementById('sortSel')?.value || 'age_asc');
+  params.set('limit', String(PER_PAGE));
+  return params;
+}
+
+async function loadPage(page, opts = {}) {
+  // quiet: تغيير فلتر أو ترتيب — من غير شاشة تحميل ولا رجوع لأول الصفحة
+  const quiet = opts.quiet === true;
+  const token = ++loadToken;
+
   currentPage = page;
-  showBrowseState('loading');
+  if (!quiet) showBrowseState('loading');
 
   try {
-    const json = await apiFetch(`${baseURL}/api/users/approved/${page}`);
+    const params = readFilterParams();
+    params.set('page', String(page));
+
+    const json = await apiFetch(`${baseURL}/api/users/approved/${page}?${params.toString()}`);
+
+    // في طلب أحدث اتفتح بعد ده؟ سيب الرد القديم
+    if (token !== loadToken) return;
 
     const raw  = json?.users || json?.males || json?.females || json?.data || [];
     allData    = raw.map(flatten);
+    displayed  = allData;
 
-    const total = json?.numberOfUsers || json?.total || raw.length;
-    totalPages  = Math.max(1, Math.ceil(total / PER_PAGE));
+    // numberOfUsers من السيرفر = عدد كل المطابقين للفلتر، مش طول الصفحة
+    totalMatching = Number(json?.numberOfUsers ?? json?.total ?? allData.length) || 0;
+    totalPages    = Math.max(1, Math.ceil(totalMatching / PER_PAGE));
 
-    applyFilters();
+    updateFilterBadge();
+    renderResults();
     showBrowseState('data');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!quiet) window.scrollTo({ top: 0, behavior: 'smooth' });
   } catch (err) {
     if (isAuthAbort(err)) return;          // redirecting to login — stay silent
     console.error('Browse load failed:', err);
-    
+    if (token !== loadToken) return;
+
     showBrowseState('error', errorText(err));
   }
 }
@@ -2228,58 +2268,23 @@ async function updateRequestStatus(requestId, status, cardEl) {
 }
 
 /* ═══════════════════════════════════════
-   FILTERS (client-side on current page data)
+   FILTERS — server-side
+   الفلترة بتحصل في السيرفر على كل الاستمارات المعتمدة، والنتيجة
+   صفحة واحدة + العدد الكلي. الكتابة في خانة نصية بتتأخر شوية
+   (debounce) علشان ما نبعتش طلب مع كل حرف.
 ═══════════════════════════════════════ */
 function applyFilters() {
-  const gv = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
-
-  const ageMin  = parseInt(gv('fAgeMin'))  || 0;
-  const ageMax  = parseInt(gv('fAgeMax'))  || 999;
-  const nat     = gv('fNat');
-  const edu     = gv('fEdu');
-  const city    = gv('fCity').toLowerCase();
-  const marital = gv('fMarital');
-  const expat   = gv('fExpat');
-  const quranMin= parseInt(gv('fQuran')) || 0;
-  const bearded = gv('fBearded');
-  const smoker  = gv('fSmoker');
-  const hijab   = gv('fHijab');
-  const working = gv('fWorking');
-
-  displayed = allData.filter(d => {
-    const age = calcAge(d.birthDate);
-    if (age !== null && (age < ageMin || age > ageMax))          return false;
-    if (nat     && d.nationality !== nat)                         return false;
-    if (edu     && d.education   !== edu)                         return false;
-    if (city    && !(d.city||'').toLowerCase().includes(city))    return false;
-    if (marital && d.maritalStatus !== marital)                   return false;
-    if (expat   && d.expatriate !== expat)                        return false;
-    if (quranMin && (d.quranMemorization||0) < quranMin)          return false;
-    if (bearded && String(d.bearded) !== bearded)                 return false;
-    if (smoker  && String(d.smoker)  !== smoker)                  return false;
-    if (hijab   && d.hijab !== hijab)                             return false;
-    if (working && String(d.isWorking) !== working)               return false;
-    return true;
-  });
-
+  clearTimeout(filterTimer);
+  filterTimer = setTimeout(() => { loadPage(1, { quiet: true }); }, 250);
   updateFilterBadge();
-  applySort();
 }
 
 /* ═══════════════════════════════════════
-   SORT
+   SORT — server-side
 ═══════════════════════════════════════ */
 function applySort() {
-  const s = document.getElementById('sortSel')?.value || 'age_asc';
-  displayed.sort((a, b) => {
-    const aa = calcAge(a.birthDate) ?? 99;
-    const ba = calcAge(b.birthDate) ?? 99;
-    if (s === 'age_asc')    return aa - ba;
-    if (s === 'age_desc')   return ba - aa;
-    if (s === 'quran_desc') return (b.quranMemorization||0) - (a.quranMemorization||0);
-    return 0;
-  });
-  renderResults();
+  clearTimeout(filterTimer);
+  filterTimer = setTimeout(() => { loadPage(1, { quiet: true }); }, 0);
 }
 
 /* ═══════════════════════════════════════
@@ -2287,9 +2292,10 @@ function applySort() {
 ═══════════════════════════════════════ */
 function renderResults() {
   const grid = document.getElementById('cardsGrid');
-  // .cl-long parts are hidden on phones so the toolbar stays compact
+  // العدد الظاهر = عدد النتائج في الصفحة دي، من إجمالي النتائج المطابقة
+  // للفلتر على كل الاستمارات (مش على الصفحة بس). .cl-long بتختفي على الموبايل
   document.getElementById('countLabel').innerHTML =
-    `<span class="cl-long">عرض </span><strong>${displayed.length}</strong> نتيجة<span class="cl-long"> في هذه الصفحة</span>`;
+    `<span class="cl-long">عرض </span><strong>${displayed.length}</strong> من <strong>${totalMatching}</strong> نتيجة`;
   const btnCount = document.getElementById('btnCount');       // count shown on the sheet's action button
   if (btnCount) btnCount.textContent = `(${displayed.length})`;
 

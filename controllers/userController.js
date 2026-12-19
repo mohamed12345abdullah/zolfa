@@ -92,37 +92,212 @@ const showAllUsers = asyncHandler(async (req, res) => {
 });
 
 
+// ================= قايمة الاستمارات المعتمدة =================
+// الصفحة دي بتعرض استمارات الجنس التاني، وطول الوقت كانت بتجيب أول 10
+// استمارات بس، والفلترة والترتيب بيحصلوا في المتصفح على العشرة دول —
+// يعني الفلتر كان بيشتغل جوه الصفحة الحالية بس، والعدد اللي بيظهر
+// ("عرض 10 نتيجة") مش عدد النتائج الحقيقية.
+//
+// دلوقتي الفلترة والترتيب بيحصلوا في الداتابيز على كل الاستمارات،
+// والرد بيرجّع صفحة واحدة + العدد الكلي للنتائج المطابقة.
+
+const PROFILE_MODELS = { Male, Female };
+const MAX_FILTER_TEXT = 80;
+const DEFAULT_PAGE_LIMIT = 10;
+
+// بنهرب أي حرف خاص في الـ regex قبل ما نحطه في بحث "يحتوي على"
+const escapeRegex = (text) => String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const readFilterText = (value) =>
+    typeof value === "string" ? value.trim().slice(0, MAX_FILTER_TEXT) : "";
+
+const readFilterNumber = (value) => {
+    if (value === undefined || value === null || value === "") return null;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+};
+
+const readFilterBoolean = (value) => {
+    if (value === true || value === "true") return true;
+    if (value === false || value === "false") return false;
+    return null;
+};
+
+// تاريخ اليوم من غير جزء الوقت، علشان حدود العمر تبقى دقيقة
+const startOfToday = () => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+};
+
+// أول يوم ميلاد ممكن لصاحب عمر معين: العمر = عدد السنوات الكاملة
+const birthDateForMinAge = (age) => {
+    const date = startOfToday();
+    date.setFullYear(date.getFullYear() - age);
+    return date;
+};
+
+// آخر يوم ميلاد ممكن لصاحب عمر معين
+const birthDateForMaxAge = (age) => {
+    const date = birthDateForMinAge(age + 1);
+    date.setDate(date.getDate() + 1);
+    return date;
+};
+
+// فلتر الاستمارة: الحقول مختلفة بين استمارة الولد والبنت، فبنبني
+// الفلتر حسب الجنس اللي بنعرضه
+const buildProfileFilter = (gender, query = {}) => {
+    const filter = {};
+
+    const ageMin = readFilterNumber(query.ageMin);
+    const ageMax = readFilterNumber(query.ageMax);
+    if (ageMin !== null || ageMax !== null) {
+        const birthDate = {};
+        if (ageMin !== null) birthDate.$lte = birthDateForMinAge(ageMin);
+        if (ageMax !== null) birthDate.$gte = birthDateForMaxAge(ageMax);
+        filter["basicInfo.birthDate"] = birthDate;
+    }
+
+    const nationality = readFilterText(query.nationality);
+    if (nationality) filter["basicInfo.nationality"] = nationality;
+
+    const education = readFilterText(query.education);
+    if (education) filter["educationAndWork.education"] = education;
+
+    const city = readFilterText(query.city);
+    if (city) {
+        filter["residence.city"] = { $regex: escapeRegex(city), $options: "i" };
+    }
+
+    const maritalStatus = readFilterText(query.maritalStatus);
+    if (maritalStatus) filter["maritalInfo.maritalStatus"] = maritalStatus;
+
+    const expatriate = readFilterText(query.expatriate);
+    if (expatriate) filter["residence.expatriate"] = expatriate;
+
+    const quran = readFilterNumber(query.quran);
+    if (quran !== null && quran > 0) {
+        filter["religionAndHealth.quranMemorization"] = { $gte: quran };
+    }
+
+    // الحقول دي موجودة في استمارة الولد بس
+    if (gender === "Male") {
+        const bearded = readFilterBoolean(query.bearded);
+        if (bearded !== null) filter["religionAndHealth.bearded"] = bearded;
+
+        const smoker = readFilterBoolean(query.smoker);
+        if (smoker !== null) filter["religionAndHealth.smoker"] = smoker;
+    }
+
+    // والحقول دي في استمارة البنت بس
+    if (gender === "Female") {
+        const hijab = readFilterText(query.hijab);
+        if (hijab) filter.hijab = hijab;
+
+        const working = readFilterBoolean(query.working);
+        if (working !== null) filter["educationAndWork.isWorking"] = working;
+    }
+
+    return filter;
+};
+
+// ترتيب النتائج. السن بيتحسب في الداتابيز بـ $dateDiff، وتاريخ الميلاد
+// اللي في المستقبل (سجل قديم غلط) بيتحط في الآخر بدل ما يطلع الأول.
+const buildSortStage = (sort) => {
+    if (sort === "age_desc") {
+        return { $sort: { _sortAge: -1, _id: 1 } };
+    }
+    if (sort === "quran_desc") {
+        return { $sort: { "profile.religionAndHealth.quranMemorization": -1, _id: 1 } };
+    }
+    // الافتراضي: الأصغر سنًا الأول
+    return { $sort: { _sortAge: 1, _id: 1 } };
+};
+
 const getApprovedUsers = asyncHandler(async (req, res) => {
-    console.log("getApprovedUsers");
     const userData = req.user;
-    let gender;
-    const limit=10;
-    const page = req.params.page || 1;
-    // console.log(userData);
-    if( userData.profileModel == null){
-        console.log('this user does not have a profile data');
+
+    if (userData.profileModel == null) {
         return res.status(400).json({
             success: false,
             message: 'this user does not have a profile data'
         });
     }
-    if(userData.profileModel == "Male"){
-        gender = "Female";
-    }else{
-        gender = "Male";
-    }
-    const users = await User.find({status:'approved',role:'user',profileModel:gender},{'password':0,'authToken':0}).populate('profileRef')
-    .limit(limit)
-    .skip((page-1)*limit)
-    ;
-    const numberOfUsers = await User.countDocuments({status:'approved',role:'user',profileModel:gender});
 
-    // الإيميل والتليفون بتوع الحساب كانوا بيرجعوا مع كل مستخدم في الصفحة،
-    // لأي حد داخل. بقوا بيتشالوا لأي حد غير الأدمن/المدير/صاحب الحساب.
+    // المستخدم بيشوف الجنس التاني
+    const gender = userData.profileModel === "Male" ? "Female" : "Male";
+    const Profile = PROFILE_MODELS[gender];
+
+    const page = Math.max(1, parseInt(req.params.page, 10) || 1);
+    const requestedLimit = parseInt(req.query.limit, 10) || DEFAULT_PAGE_LIMIT;
+    const limit = Math.min(50, Math.max(1, requestedLimit));
+    const skip = (page - 1) * limit;
+
+    const profileFilter = buildProfileFilter(gender, req.query);
+    const sort = readFilterText(req.query.sort);
+    const sortStage = buildSortStage(sort);
+
+    // صفحة واحدة + العدد الكلي في نفس الاستعلام
+    const [facet] = await User.aggregate([
+        { $match: { status: 'approved', role: 'user', profileModel: gender } },
+        {
+            $lookup: {
+                from: Profile.collection.name,
+                localField: 'profileRef',
+                foreignField: '_id',
+                as: 'profile'
+            }
+        },
+        { $unwind: { path: '$profile', preserveNullAndEmptyArrays: true } },
+        { $match: profileFilter },
+        {
+            $addFields: {
+                _age: {
+                    $dateDiff: {
+                        startDate: '$profile.basicInfo.birthDate',
+                        endDate: '$$NOW',
+                        unit: 'year'
+                    }
+                }
+            }
+        },
+        {
+            $addFields: {
+                _sortAge: { $cond: [{ $lt: ['$_age', 0] }, 9999, '$_age'] }
+            }
+        },
+        sortStage,
+        {
+            $facet: {
+                ids: [{ $skip: skip }, { $limit: limit }, { $project: { _id: 1 } }],
+                total: [{ $count: 'value' }]
+            }
+        }
+    ]);
+
+    const ids = (facet?.ids || []).map((row) => row._id);
+    const numberOfUsers = facet?.total?.[0]?.value || 0;
+
+    // بنجيب المستخدمين بالـ populate المعتاد (نفس شكل الرد القديم)
+    const users = ids.length
+        ? await User.find({ _id: { $in: ids } })
+            .select('-password -authToken')
+            .populate('profileRef')
+        : [];
+
+    // الترتيب اللي طلع من الداتابيز هو اللي بنحترمه
+    const byId = new Map(users.map((user) => [String(user._id), user]));
+    const orderedUsers = ids.map((id) => byId.get(String(id))).filter(Boolean);
+
+    // الإيميل والتليفون بتوع الحساب بيتشالوا لأي حد غير الأدمن/المدير/صاحب الحساب.
     res.status(200).json({
         success: true,
-        users: hideAccountContactsInList(users, req.user),
-        numberOfUsers
+        users: hideAccountContactsInList(orderedUsers, req.user),
+        numberOfUsers,
+        total: numberOfUsers,
+        page,
+        limit,
+        totalPages: Math.max(1, Math.ceil(numberOfUsers / limit)),
+        hasMore: skip + orderedUsers.length < numberOfUsers
     });
 });
 
