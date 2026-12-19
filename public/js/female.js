@@ -530,15 +530,29 @@ form.addEventListener("submit", async function (e) {
         handleMaritalStatus(); handleEducation(); handleIsWorking();
         showStep(1);
         window.scrollTo({ top: 0, behavior: "smooth" });
-        setTimeout(() => {
-        const user = localStorage.getItem('user');
 
-        if (user) {
-            window.location.href = './profile.html';
-            // if(user.paid != 'true') {
-            //     window.location.href = './payment.html';
-            // }
-        }
+        // بعد نجاح الإرسال بنروح على صفحة "حسابك قيد المراجعة" على طول.
+        // قبل كده كنا بنروح profile.html، وهي بتقرا نسخة قديمة من بيانات
+        // المستخدم في localStorage (من غير profileModel)، فتحوّله على
+        // selectForm.html وكأنه لسه ما عملش استمارة — فيدوس تاني وياخد
+        // رسالة "الاستمارة موجودة بالفعل".
+        // هنا بنحدّث النسخة المخزّنة الأول، وبعدها نروح على wait.html.
+        setTimeout(() => {
+            try {
+                const raw = localStorage.getItem('user');
+                if (raw) {
+                    const user = JSON.parse(raw);
+                    user.profileModel = user.profileModel || 'Female';
+                    if (!['pending', 'approved', 'rejected'].includes(user.status)) {
+                        user.status = 'pending';
+                    }
+                    localStorage.setItem('user', JSON.stringify(user));
+                }
+            } catch (err) {
+                console.error('Could not update stored user:', err);
+            }
+
+            window.location.href = './wait.html';
         }, 1000);
 
     } catch (err) {
