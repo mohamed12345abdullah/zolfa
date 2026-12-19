@@ -252,7 +252,10 @@ const getMyData = asyncHandler(async (req, res) => {
         .select("name email phone profileModel profileRef")
         .populate({
             path: "profileRef",
-            select: "-public -deleted -requestsSent -requestsReceived"
+            // public بيرجع لصاحب الاستمارة بس (الرد ده بتاعه)، علشان سويتش
+            // "اسمح بعرض استمارتي" يقرا قيمته الحالية. باقي الردود لسه
+            // بتشيله.
+            select: "-deleted -requestsSent -requestsReceived"
         });
 
     if (!user) {
@@ -292,7 +295,6 @@ const updateMyData = asyncHandler(async (req, res) => {
     }
 
     const protectedFields = new Set([
-        "public",
         "deleted",
         "requestsSent",
         "requestsReceived",
@@ -301,10 +303,14 @@ const updateMyData = asyncHandler(async (req, res) => {
         "createdAt",
         "updatedAt"
     ]);
+    // public مش حقل استمارة عادي: بيتعدل من سويتش "اسمح بعرض استمارتي"
+    // في صفحة الإعدادات بس، فبنفصله عن باقي الحقول وبنقبل boolean صريح
+    const flagFields = new Set(["public"]);
     const editableFields = Object.keys(Profile.schema.obj)
-        .filter(field => !protectedFields.has(field));
+        .filter(field => !protectedFields.has(field) && !flagFields.has(field));
     const submittedFields = Object.keys(profileData);
-    const invalidFields = submittedFields.filter(field => !editableFields.includes(field));
+    const invalidFields = submittedFields
+        .filter(field => !editableFields.includes(field) && !flagFields.has(field));
 
     if (invalidFields.length) {
         throw new AppError("تتضمن البيانات حقولاً غير قابلة للتعديل", 400);
@@ -313,14 +319,23 @@ const updateMyData = asyncHandler(async (req, res) => {
         throw new AppError("لا توجد بيانات لتحديثها", 400);
     }
 
-    submittedFields.forEach(field => profile.set(field, profileData[field]));
+    if (submittedFields.includes("public")) {
+        if (typeof profileData.public !== "boolean") {
+            throw new AppError("قيمة خيار عرض الاستمارة غير صالحة", 400);
+        }
+        profile.set("public", profileData.public);
+    }
+
+    submittedFields
+        .filter(field => editableFields.includes(field))
+        .forEach(field => profile.set(field, profileData[field]));
     await profile.save();
 
     const updatedUser = await User.findById(user._id)
         .select("name email phone profileModel profileRef")
         .populate({
             path: "profileRef",
-            select: "-public -deleted -requestsSent -requestsReceived"
+            select: "-deleted -requestsSent -requestsReceived"
         });
 
     res.status(200).json({

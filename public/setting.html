@@ -300,6 +300,71 @@
     .reload-button { width: 100%; margin-top: 16px; color: var(--green); background: var(--green-pale); }
     .reload-button:hover { background: #e5f2e9; }
 
+    /* كارت "اسمح بعرض استمارتي": سويتش واحد فوق الأقسام */
+    .public-card {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      padding: 16px 18px;
+      border: 1px solid #d5e8dc;
+      border-radius: 14px;
+      background: var(--green-pale);
+    }
+    .public-card[hidden] { display: none; }
+    .public-copy { flex: 1 1 240px; min-width: 0; }
+    .public-copy strong { display: block; margin-bottom: 6px; color: var(--green-dark); font-size: 1rem; }
+    .public-copy p { margin: 0; color: #44524a; font-size: .85rem; line-height: 1.75; }
+    .public-switch {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 0 0 auto;
+      min-height: 44px;
+      padding: 4px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .public-switch input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      margin: 0;
+    }
+    .public-track {
+      position: relative;
+      flex: 0 0 52px;
+      width: 52px;
+      height: 30px;
+      border-radius: 999px;
+      background: #cfd8d2;
+      transition: background .2s;
+    }
+    .public-track::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .28);
+      transition: transform .2s;
+    }
+    .public-switch input:checked + .public-track { background: var(--green); }
+    .public-switch input:checked + .public-track::after { transform: translateX(-22px); }
+    .public-switch input:focus-visible + .public-track {
+      outline: 3px solid rgba(26, 92, 56, .28);
+      outline-offset: 3px;
+    }
+    .public-state { min-width: 3.4em; color: #44524a; font-size: .85rem; font-weight: 700; }
+    .public-switch input:checked ~ .public-state { color: var(--green-dark); }
+
     /* من 900px وانت نازل بيبقى عمود واحد. السطر المهم هنا هو
        minmax(0, 1fr): الـ 1fr لوحده بياخد أقل عرض ممكن من محتواه،
        وقايمة الأقسام (11 زر في صف واحد) كانت بتخلي العمود ‎1488px‎
@@ -388,6 +453,17 @@
           يتم جلب بيانات الملف الشخصي من حسابك...
         </div>
         <form id="profileForm" hidden>
+          <div class="public-card" id="publicCard">
+            <div class="public-copy">
+              <strong>اسمح بعرض استمارتي</strong>
+              <p id="publicHelp">لما تفعّل الخيار ده، استمارتك تبقى ظاهرة لبقية المستخدمين المسجلين في زلفة، من غير بيانات التواصل (الإيميل والتليفون). تقدر تقفله في أي وقت.</p>
+            </div>
+            <label class="public-switch" for="publicToggle">
+              <input type="checkbox" id="publicToggle" name="public" role="switch" aria-describedby="publicHelp">
+              <span class="public-track" aria-hidden="true"></span>
+              <span class="public-state" id="publicState">مقفول</span>
+            </label>
+          </div>
           <div id="sections"></div>
           <div class="savebar">
             <button class="save-button" id="saveButton" type="submit">حفظ التغييرات</button>
@@ -511,6 +587,9 @@
     const emptyState = document.getElementById("emptyState");
     const profileForm = document.getElementById("profileForm");
     const sectionNav = document.getElementById("sectionNav");
+    const publicCard = document.getElementById("publicCard");
+    const publicToggle = document.getElementById("publicToggle");
+    const publicState = document.getElementById("publicState");
     let currentUser = null;
     let isSaving = false;
 
@@ -528,6 +607,13 @@
       notice.textContent = message;
       notice.classList.toggle("error", Boolean(isError));
       notice.classList.add("visible");
+    }
+
+    // سويتش "اسمح بعرض استمارتي": بياخد قيمته من public اللي راجع
+    // مع الاستمارة من /api/users/me، وبيتبعت مع نفس طلب الحفظ
+    function setPublicState(isPublic) {
+      publicToggle.checked = Boolean(isPublic);
+      publicState.textContent = publicToggle.checked ? "مفعّل" : "مقفول";
     }
 
     async function apiRequest(method, body) {
@@ -878,6 +964,7 @@
 
       if (!profile || typeof profile !== "object") {
         profileForm.hidden = true;
+        publicCard.hidden = true;
         emptyState.hidden = false;
         emptyState.innerHTML = "";
         const title = document.createElement("strong");
@@ -892,6 +979,8 @@
 
       const sections = document.getElementById("sections");
       sections.replaceChildren();
+      publicCard.hidden = false;
+      setPublicState(profile.public === true);
       const groups = [];
       Object.entries(profile).forEach(([key, value]) => {
         if (protectedProfileFields.has(key)) return;
@@ -1015,9 +1104,12 @@
         handledPaths.add(path);
       });
 
+      // الـ public مش من الحقول اللي بتترسم، فبنضيفه هنا علشان يتحفظ
+      // في نفس طلب الحفظ مع باقي الإعدادات
+      profile.public = publicToggle.checked;
+
       isSaving = true;
-      const saveButton = document.getElementById("saveButton");
-      saveButton.disabled = true;
+      const saveButton = document.getElementById("saveButton");      saveButton.disabled = true;
       saveButton.textContent = "جارٍ الحفظ...";
       notice.classList.remove("visible");
       try {
@@ -1035,6 +1127,7 @@
     });
 
     document.getElementById("myDataButton").addEventListener("click", loadMyData);
+    publicToggle.addEventListener("change", () => setPublicState(publicToggle.checked));
     document.getElementById("reloadButton").addEventListener("click", loadMyData);
     profileForm.addEventListener("input", updateConditionalFields);
     profileForm.addEventListener("change", updateConditionalFields);
