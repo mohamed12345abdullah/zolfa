@@ -90,7 +90,7 @@
       border-radius: 16px;
       box-shadow: 0 4px 18px rgba(23, 45, 31, .05);
     }
-    .sidebar { padding: 20px 14px; position: sticky; top: 20px; }
+    .sidebar { padding: 20px 14px; position: sticky; top: 20px; min-width: 0; }
     .account-summary { padding: 4px 8px 18px; border-bottom: 1px solid var(--border); }
     .account-avatar {
       width: 43px;
@@ -300,23 +300,30 @@
     .reload-button { width: 100%; margin-top: 16px; color: var(--green); background: var(--green-pale); }
     .reload-button:hover { background: #e5f2e9; }
 
-    @media (max-width: 760px) {
-      .layout { grid-template-columns: 1fr; margin-top: 16px; }
+    /* من 900px وانت نازل بيبقى عمود واحد. السطر المهم هنا هو
+       minmax(0, 1fr): الـ 1fr لوحده بياخد أقل عرض ممكن من محتواه،
+       وقايمة الأقسام (11 زر في صف واحد) كانت بتخلي العمود ‎1488px‎
+       فالصفحة كلها تتزحلق أفقي على الموبايل. minmax(0, 1fr) بيمنع ده،
+       والأزرار بقت بتلف على أكتر من سطر بدل ما تزحلق في صف طويل. */
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: minmax(0, 1fr); margin-top: 16px; }
       .sidebar { position: static; padding: 13px; }
       .account-summary { display: none; }
       .side-label { margin-top: 3px; }
       .side-nav {
         display: flex;
+        flex-wrap: wrap;
         width: 100%;
         min-width: 0;
-        gap: 5px;
-        overflow-x: auto;
-        overscroll-behavior-x: contain;
-        padding-bottom: 5px;
-        scrollbar-width: thin;
-        -webkit-overflow-scrolling: touch;
+        gap: 6px;
       }
-      .side-nav button { width: auto; flex: 0 0 auto; white-space: nowrap; }
+      .side-nav button {
+        width: auto;
+        flex: 0 1 auto;
+        max-width: 100%;
+        white-space: normal;
+        text-align: right;
+      }
       .reload-button { width: auto; min-height: 38px; margin-top: 10px; padding: 7px 12px; }
       .content-card { min-height: 300px; }
     }
