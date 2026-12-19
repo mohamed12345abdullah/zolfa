@@ -35,6 +35,17 @@ const userSchema = new mongoose.Schema({
         enum: ['user', 'manager', 'admin'],
         default: 'user'
     },
+    // العمر اللي بيتجمع في فورم التسجيل. الاستمارة فيها تاريخ الميلاد
+    // (وهو الأدق)، والحقل ده بيسجل العمر وقت التسجيل بس.
+    age: {
+        type: Number,
+        min: [18, 'العمر لازم يكون 18 سنة أو أكتر'],
+        max: [100, 'العمر لازم يكون 100 سنة أو أقل'],
+        validate: {
+            validator: (value) => value === undefined || value === null || Number.isInteger(value),
+            message: 'العمر لازم يكون رقم صحيح'
+        }
+    },
     phone:{
         type: String,
         // التليفون مش إلزامي: حساب جوجل بيبدأ من غير تليفون،

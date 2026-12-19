@@ -111,7 +111,19 @@ const authController = {
     // }),
 
 register: asyncHandler(async (req, res) => {
-    const { email, password, name ,phone} = req.body;
+    const { email, password, name ,phone, age} = req.body;
+
+    // العمر بيتبعت من فورم التسجيل. لو جاي، لازم يكون رقم صحيح بين 18 و 100؛
+    // ولو مش جاي (نسخة قديمة من الصفحة في كاش المتصفح مثلًا) بنكمل من غيره
+    // بدل ما نكسر التسجيل.
+    let parsedAge;
+    if (age !== undefined && age !== null && String(age).trim() !== '') {
+        parsedAge = Number(age);
+        if (!Number.isInteger(parsedAge) || parsedAge < 18 || parsedAge > 100) {
+            throw new AppError('العمر لازم يكون رقم صحيح بين 18 و 100', 400);
+        }
+    }
+
     const existingUser = await User.findOne({ $or: [{ email }, { phone }] });
     if (existingUser ) {
         throw new AppError('user already exists  ', 400);
@@ -135,6 +147,7 @@ register: asyncHandler(async (req, res) => {
         password:hashedPassword,
         name,
         phone,
+        age: parsedAge,
         isVerified: false
     });
 

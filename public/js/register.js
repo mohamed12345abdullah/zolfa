@@ -69,11 +69,20 @@ document.addEventListener('DOMContentLoaded', () => {
         const confirmPassword = confirmPasswordInput.value;
         const phone = document.getElementById('phone').value.trim();
         const name = nameInput.value.trim();
+        const ageField = document.getElementById('age');
+        const age = ageField ? Number(ageField.value) : NaN;
 
         // التحقق من صحة البيانات
         if (!email || !password || !confirmPassword || !name) {
             console.warn('Empty fields detected');
             showToast("جميع الحقول مطلوبة", true);
+            return;
+        }
+
+        // العمر بيتحقق هنا وبيروح للسيرفر مع باقي البيانات
+        if (!Number.isInteger(age) || age < 18 || age > 100) {
+            console.warn('Invalid age');
+            showToast("العمر لازم يكون رقم صحيح بين 18 و 100", true);
             return;
         }
 
@@ -93,7 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({ email, password, name, phone })
+                body: JSON.stringify({ email, password, name, phone, age })
             });
 
             const data = await response.json();

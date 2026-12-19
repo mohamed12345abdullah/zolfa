@@ -291,7 +291,7 @@
       <div class="form-row">
         <div class="form-group">
           <label for="age">العمر</label>
-          <input type="number" id="age" name="age" placeholder="25" min="18" required>
+          <input type="number" id="age" name="age" placeholder="25" min="18" max="100" step="1" required>
         </div>
         <div class="form-group">
           <label for="phone">رقم الهاتف</label>
@@ -434,11 +434,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const confirmPassword = confirmPasswordInput.value;
     const phone = phoneInput.value.trim();
     const name = nameInput.value.trim();
+    const ageInput = document.getElementById('age');
+    const age = Number(ageInput.value);
 
     if (!email || !password || !confirmPassword || !name) {
       showAlert('error', 'جميع الحقول مطلوبة');
       return;
     }
+    // العمر بيتحقق هنا وبيروح للسيرفر مع باقي البيانات
+    if (!Number.isInteger(age) || age < 18 || age > 100) {
+      showAlert('error', 'العمر لازم يكون رقم صحيح بين 18 و 100');
+      ageInput.classList.add('is-invalid');
+      return;
+    }
+    ageInput.classList.remove('is-invalid');
     if (!validate()) return;
 
     if (password !== confirmPassword) {
@@ -451,7 +460,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const response = await fetch('../../api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, name, phone })
+        body: JSON.stringify({ email, password, name, phone, age })
       });
 
       const data = await response.json();
