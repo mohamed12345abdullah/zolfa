@@ -2473,14 +2473,36 @@ function buildReqCard(req, idx) {
 /* ═══════════════════════════════════════
    JUMP TO PROFILE (from request card)
 ═══════════════════════════════════════ */
-function jumpToProfile(userId) {
-  const d = allData.find(x => String(x._id) === String(userId));
-  if (d) {
-    switchTab('browse');
-    setTimeout(() => openModal(d._id), 80);
-  } else {
-    showToast('الملف ليس في الصفحة الحالية، تصفح القائمة للعثور عليه', 'error');
-    switchTab('browse');
+async function jumpToProfile(userId) {
+  if (!userId) return;
+
+  switchTab('browse');
+
+  // الملف موجود في الصفحة الحالية: بنفتحه على طول
+  const local = allData.find(x => String(x._id) === String(userId));
+  if (local) {
+    setTimeout(() => openModal(local._id), 80);
+    return;
+  }
+
+  // الملف مش في الصفحة الحالية (أو اتغير الفلتر). قبل كده كنا بنقول
+  // للمستخدم "الملف ليس في الصفحة الحالية، تصفح القائمة" — وده كان
+  // بيمنع فتح ملف أي حد مش من ضمن العشرة اللي في الصفحة.
+  // دلوقتي بنجيب الملف نفسه بالـ id ونعرضه.
+  try {
+    const json = await apiFetch(`${baseURL}/api/users/${encodeURIComponent(userId)}`);
+    const user = json?.user;
+
+    if (!user || !user.profileRef) {
+      showToast('تعذر العثور على هذا الملف', 'error');
+      return;
+    }
+
+    openModalData(flatten(user), null);
+  } catch (err) {
+    if (isAuthAbort(err)) return;          // redirecting to login — stay silent
+    console.error('Could not load the profile from the request:', err);
+    showToast(errorText(err) || 'تعذر تحميل الملف', 'error');
   }
 }
 
@@ -2575,15 +2597,24 @@ ${requesterCode}
 function openModal(id) {
   const d = allData.find(x => String(x._id) === String(id));
   if (!d) return;
+  openModalData(d, allData.indexOf(d) + 1 + (currentPage - 1) * PER_PAGE);
+}
+
+/* بترسم المودال من بيانات استمارة جاهزة. position بيبقى رقم الملف في
+   القايمة لما يبقى معروف، وبيبقى null لما الملف جاي من /api/users/:id
+   (ملف مش في الصفحة الحالية). */
+function openModalData(d, position) {
+  if (!d) return;
 
   const age        = calcAge(d.birthDate);
-  const isMaleProf = viewingGender === 'male';
+  // نوع الاستمارة من بياناتها نفسها؛ ولو مش موجودة بنرجع لجنس اللي بنعرضه
+  const isMaleProf = d.profileModel ? d.profileModel === 'Male' : viewingGender === 'male';
   const icon       = isMaleProf ? '🧔' : '👩';
-  const idx        = allData.indexOf(d) + 1 + (currentPage - 1) * PER_PAGE;
+  const idx        = position || null;
   const alreadySent= sentUserIds.has(String(d._id));
   const profileId  = idAttr(d._id);
 
-  document.getElementById('mTitle').textContent = `${icon} ملف #${idx}`;
+  document.getElementById('mTitle').textContent = idx ? `${icon} ملف #${idx}` : `${icon} ملف`;
   document.getElementById('mMeta').innerHTML = `
     <span>📍 ${esc(d.nationality||'—')}</span>
     <span>🎂 ${age !== null ? age + ' سنة' : '—'}</span>

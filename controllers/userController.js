@@ -148,6 +148,8 @@ const birthDateForMaxAge = (age) => {
 // الفلتر حسب الجنس اللي بنعرضه
 const buildProfileFilter = (gender, query = {}) => {
     const filter = {};
+    // الفلتر بيتم بعد $lookup، فالاستمارة بقت جوه حقل profile
+    const field = (path) => `profile.${path}`;
 
     const ageMin = readFilterNumber(query.ageMin);
     const ageMax = readFilterNumber(query.ageMax);
@@ -155,47 +157,47 @@ const buildProfileFilter = (gender, query = {}) => {
         const birthDate = {};
         if (ageMin !== null) birthDate.$lte = birthDateForMinAge(ageMin);
         if (ageMax !== null) birthDate.$gte = birthDateForMaxAge(ageMax);
-        filter["basicInfo.birthDate"] = birthDate;
+        filter[field("basicInfo.birthDate")] = birthDate;
     }
 
     const nationality = readFilterText(query.nationality);
-    if (nationality) filter["basicInfo.nationality"] = nationality;
+    if (nationality) filter[field("basicInfo.nationality")] = nationality;
 
     const education = readFilterText(query.education);
-    if (education) filter["educationAndWork.education"] = education;
+    if (education) filter[field("educationAndWork.education")] = education;
 
     const city = readFilterText(query.city);
     if (city) {
-        filter["residence.city"] = { $regex: escapeRegex(city), $options: "i" };
+        filter[field("residence.city")] = { $regex: escapeRegex(city), $options: "i" };
     }
 
     const maritalStatus = readFilterText(query.maritalStatus);
-    if (maritalStatus) filter["maritalInfo.maritalStatus"] = maritalStatus;
+    if (maritalStatus) filter[field("maritalInfo.maritalStatus")] = maritalStatus;
 
     const expatriate = readFilterText(query.expatriate);
-    if (expatriate) filter["residence.expatriate"] = expatriate;
+    if (expatriate) filter[field("residence.expatriate")] = expatriate;
 
     const quran = readFilterNumber(query.quran);
     if (quran !== null && quran > 0) {
-        filter["religionAndHealth.quranMemorization"] = { $gte: quran };
+        filter[field("religionAndHealth.quranMemorization")] = { $gte: quran };
     }
 
     // الحقول دي موجودة في استمارة الولد بس
     if (gender === "Male") {
         const bearded = readFilterBoolean(query.bearded);
-        if (bearded !== null) filter["religionAndHealth.bearded"] = bearded;
+        if (bearded !== null) filter[field("religionAndHealth.bearded")] = bearded;
 
         const smoker = readFilterBoolean(query.smoker);
-        if (smoker !== null) filter["religionAndHealth.smoker"] = smoker;
+        if (smoker !== null) filter[field("religionAndHealth.smoker")] = smoker;
     }
 
     // والحقول دي في استمارة البنت بس
     if (gender === "Female") {
         const hijab = readFilterText(query.hijab);
-        if (hijab) filter.hijab = hijab;
+        if (hijab) filter[field("hijab")] = hijab;
 
         const working = readFilterBoolean(query.working);
-        if (working !== null) filter["educationAndWork.isWorking"] = working;
+        if (working !== null) filter[field("educationAndWork.isWorking")] = working;
     }
 
     return filter;
@@ -213,6 +215,10 @@ const buildSortStage = (sort) => {
     // الافتراضي: الأصغر سنًا الأول
     return { $sort: { _sortAge: 1, _id: 1 } };
 };
+
+// السجل اللي تاريخ ميلاده في المستقبل مالوش عمر صالح. بنخليه يروح
+// آخر الترتيب في الاتجاهين: رقم كبير في الترتيب التصاعدي، وصغير في التنازلي.
+const invalidAgeSortValue = (sort) => (sort === "age_desc" ? -9999 : 9999);
 
 const getApprovedUsers = asyncHandler(async (req, res) => {
     const userData = req.user;
@@ -267,7 +273,9 @@ const getApprovedUsers = asyncHandler(async (req, res) => {
         },
         {
             $addFields: {
-                _sortAge: { $cond: [{ $lt: ['$_age', 0] }, 9999, '$_age'] }
+                _sortAge: {
+                    $cond: [{ $lt: ['$_age', 0] }, invalidAgeSortValue(sort), '$_age']
+                }
             }
         },
         sortStage,
