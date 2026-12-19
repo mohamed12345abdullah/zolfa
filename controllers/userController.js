@@ -6,6 +6,7 @@ const asyncHandler = require("../utils/asyncHandler");
 const AppError = require("../utils/AppError");
 const auth = require("../middlewares/jwt");
 const Guest = require("../models/guest");
+const { hideAccountContacts, hideAccountContactsInList } = require("../utils/userView");
 const  sendEmail  = require("../utils/sendEmail");
 const { pluralize } = require("mongoose");
 
@@ -115,9 +116,12 @@ const getApprovedUsers = asyncHandler(async (req, res) => {
     .skip((page-1)*limit)
     ;
     const numberOfUsers = await User.countDocuments({status:'approved',role:'user',profileModel:gender});
+
+    // الإيميل والتليفون بتوع الحساب كانوا بيرجعوا مع كل مستخدم في الصفحة،
+    // لأي حد داخل. بقوا بيتشالوا لأي حد غير الأدمن/المدير/صاحب الحساب.
     res.status(200).json({
         success: true,
-        users,
+        users: hideAccountContactsInList(users, req.user),
         numberOfUsers
     });
 });
@@ -234,9 +238,11 @@ const getUserById = asyncHandler(async (req, res) => {
             message: 'user not found'
         });
     }
+    // نفس قاعدة /api/users/approved: الإيميل والتليفون للأدمن والمدير
+    // وصاحب الحساب بس، وأي حد تاني بيشوف الاستمارة من غيرهم.
     res.status(200).json({
         success: true,
-        user,
+        user: hideAccountContacts(user, req.user),
         message: 'user found successfully'
     });
 })

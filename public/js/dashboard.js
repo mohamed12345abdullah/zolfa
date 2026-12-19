@@ -4,6 +4,31 @@
 const { esc, digits } = window.ZolfaEsc;
 
 // ============================================================
+// ROLE GATE
+// اللوحة دي بتعرض استمارات كل الرجالة، فمش لكل المستخدمين.
+// الـ API بيرفض الراوت لأي حد غير الأدمن والمدير (403)،
+// والحاجز ده في الواجهة علشان الصفحة متفضلش تحاول تحمّل بيانات
+// وتطلع رسالة خطأ مش مفهومة.
+// ============================================================
+const DASHBOARD_ROLES = ["admin", "manager"];
+
+function getStoredUser() {
+  try {
+    const raw = localStorage.getItem("user");
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+function hasDashboardAccess() {
+  const user = getStoredUser();
+  return Boolean(user && DASHBOARD_ROLES.includes(user.role));
+}
+
+// ============================================================
 // CONFIG
 // ============================================================
 // المسار نسبي: الصفحة والـ API على نفس الدومين، فمش محتاجين رابط مطلق
@@ -38,14 +63,32 @@ document.getElementById("overlay").addEventListener("click", () => {
 async function loadData() {
   showState("loading");
 
+  const token = localStorage.getItem("token");
+  if (!token) {
+    showUnauthorized("لازم تسجل دخول الأول علشان تفتح لوحة التحكم");
+    return;
+  }
+  if (!hasDashboardAccess()) {
+    showUnauthorized("لوحة التحكم متاحة للأدمن والمديرين فقط");
+    return;
+  }
+
   try {
     const res = await fetch(API_URL,{
       method: "GET",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": "Bearer " + localStorage.getItem("token"),
+        "Authorization": "Bearer " + token,
       },
     });
+    if (res.status === 401) {
+      showUnauthorized("انتهت الجلسة، سجل دخول من جديد");
+      return;
+    }
+    if (res.status === 403) {
+      showUnauthorized("لوحة التحكم متاحة للأدمن والمديرين فقط");
+      return;
+    }
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = await res.json();
     allData = json.males || [];
@@ -73,6 +116,13 @@ function showState(state, msg) {
   document.getElementById("errorState").classList.toggle("hidden",   state !== "error");
   document.getElementById("dashContent").classList.toggle("hidden",  state !== "data");
   if (msg) document.getElementById("errorMsg").textContent = msg;
+}
+
+// رسالة "مش من حقك" — من غير زرار إعادة المحاولة (مفيش فايدة منه)
+function showUnauthorized(message) {
+  showState("error", message);
+  const retry = document.querySelector('#errorState [data-action="reload"]');
+  if (retry) retry.classList.add("hidden");
 }
 
 // ============================================================
