@@ -316,7 +316,7 @@
     .public-card[hidden] { display: none; }
     .public-copy { flex: 1 1 240px; min-width: 0; }
     .public-copy strong { display: block; margin-bottom: 6px; color: var(--green-dark); font-size: 1rem; }
-    .public-copy p { margin: 0; color: #44524a; font-size: .85rem; line-height: 1.75; }
+    .public-copy p { margin: 0; color: #5A4F49; font-size: .85rem; line-height: 1.75; }
     .public-switch {
       position: relative;
       display: flex;
@@ -362,7 +362,7 @@
       outline: 3px solid rgba(26, 92, 56, .28);
       outline-offset: 3px;
     }
-    .public-state { min-width: 3.4em; color: #44524a; font-size: .85rem; font-weight: 700; }
+    .public-state { min-width: 3.4em; color: #5A4F49; font-size: .85rem; font-weight: 700; }
     .public-switch input:checked ~ .public-state { color: var(--green-dark); }
 
     /* من 900px وانت نازل بيبقى عمود واحد. السطر المهم هنا هو
@@ -459,13 +459,13 @@
         <form id="profileForm" hidden>
           <div class="public-card" id="publicCard">
             <div class="public-copy">
-              <strong>اسمح بعرض استمارتي</strong>
-              <p id="publicHelp">لما تفعّل الخيار ده، استمارتك تبقى ظاهرة لبقية المستخدمين المسجلين في زُلفى، من غير بيانات التواصل (الإيميل والتليفون). تقدر تقفله في أي وقت.</p>
+              <strong>إخفاء استمارتي عن بقية المستخدمين</strong>
+              <p id="publicHelp">استمارتك ظاهرة لبقية المستخدمين المسجلين في زُلفى بشكل افتراضي، وبيانات التواصل (الإيميل والتليفون) مخفية دايمًا. لو فعّلت الخيار ده، استمارتك تختفي من قائمة التصفح عندهم لحد ما تلغيه تاني.</p>
             </div>
             <label class="public-switch" for="publicToggle">
               <input type="checkbox" id="publicToggle" name="public" role="switch" aria-describedby="publicHelp">
               <span class="public-track" aria-hidden="true"></span>
-              <span class="public-state" id="publicState">مقفول</span>
+              <span class="public-state" id="publicState">ظاهرة</span>
             </label>
           </div>
           <div id="sections"></div>
@@ -613,11 +613,12 @@
       notice.classList.add("visible");
     }
 
-    // سويتش "اسمح بعرض استمارتي": بياخد قيمته من public اللي راجع
-    // مع الاستمارة من /api/users/me، وبيتبعت مع نفس طلب الحفظ
+    // سويتش "إخفاء استمارتي": اتقلب معناه. قبل كده كان "اسمح بعرض
+    // استمارتي" (تشغيل = ظهور)، ودلوقتي الظهور هو الافتراضي والتشغيل
+    // معناه الإخفاء. القيمة اللي بتتحفظ في public هي عكس حالة السويتش.
     function setPublicState(isPublic) {
-      publicToggle.checked = Boolean(isPublic);
-      publicState.textContent = publicToggle.checked ? "مفعّل" : "مقفول";
+      publicToggle.checked = !isPublic;
+      publicState.textContent = publicToggle.checked ? "مخفية" : "ظاهرة";
     }
 
     async function apiRequest(method, body) {
@@ -1109,8 +1110,9 @@
       });
 
       // الـ public مش من الحقول اللي بتترسم، فبنضيفه هنا علشان يتحفظ
-      // في نفس طلب الحفظ مع باقي الإعدادات
-      profile.public = publicToggle.checked;
+      // في نفس طلب الحفظ مع باقي الإعدادات.
+      // السويتش مفعّل = مخفية، يعني public = false
+      profile.public = !publicToggle.checked;
 
       isSaving = true;
       const saveButton = document.getElementById("saveButton");      saveButton.disabled = true;
@@ -1131,7 +1133,8 @@
     });
 
     document.getElementById("myDataButton").addEventListener("click", loadMyData);
-    publicToggle.addEventListener("change", () => setPublicState(publicToggle.checked));
+    // السويتش مفعّل = مخفية (public = false)
+    publicToggle.addEventListener("change", () => setPublicState(!publicToggle.checked));
     document.getElementById("reloadButton").addEventListener("click", loadMyData);
     profileForm.addEventListener("input", updateConditionalFields);
     profileForm.addEventListener("change", updateConditionalFields);
