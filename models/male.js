@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { sanitizeStringsPlugin } = require("../utils/sanitize");
 
 const maleSchema = new mongoose.Schema({
 
@@ -302,5 +303,9 @@ const maleSchema = new mongoose.Schema({
 
 
 });
+
+// تنظيف كل حقول النص (شيل أي HTML) وقت الكتابة
+maleSchema.plugin(sanitizeStringsPlugin);
+
 const Male = mongoose.model("Male", maleSchema);
 module.exports = Male;

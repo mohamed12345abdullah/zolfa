@@ -46,6 +46,10 @@ app.use(cors({
     return callback(null, false);
   }
 }));
+// هيدرز الأمان على كل رد: CSP، nosniff، ومنع تحميل الصفحات في iframe
+const securityHeaders = require("./middlewares/securityHeaders");
+app.use(securityHeaders);
+
 app.use(passport.initialize());
 
 // Logging middleware

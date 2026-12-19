@@ -1489,8 +1489,17 @@ select:focus-visible { outline: 3px solid rgba(26,92,56,.35); outline-offset: 2p
 <!-- ═══ TOAST ═══ -->
 <div id="toast" class="toast hide"></div>
 
+<script src="js/escape.js"></script>
 <script>
 "use strict";
+
+/* ═══════════════════════════════════════════════════════════════
+   HELPERS — من الملف المشترك js/escape.js
+   esc() للنصوص، idAttr() للمعرّفات جوه onclick، والاتنين لازم يتعرّفوا
+   قبل أي استخدام (الصفحة بتبدأ ترسم قبل آخر السكربت).
+═══════════════════════════════════════════════════════════════ */
+const esc    = window.ZolfaEsc.esc;
+const idAttr = window.ZolfaEsc.id;
 
 /* ═══════════════════════════════════════════════════════════════
    CONFIG
@@ -1857,7 +1866,7 @@ function renderUserId() {
     <span class="user-id-box">
       <strong>معرف المستخدم:</strong>
       <span class="user-id-value" title="${esc(userId)}">${esc(userId)}</span>
-      <button class="btn-copy" onclick="copyId('${userId}')">نسخ</button>
+      <button class="btn-copy" onclick="copyId('${idAttr(userId)}')">نسخ</button>
     </span>
   `;
 }
@@ -2294,11 +2303,12 @@ function buildCard(d, i) {
   const num        = (currentPage - 1) * PER_PAGE + i + 1;
   const isMaleProf = viewingGender === 'male';
   const alreadySent= sentUserIds.has(String(d._id));
+  const profileId  = idAttr(d._id);
 
   const badges = isMaleProf
     ? `${d.bearded === true  ? '<span class="card-badge">ملتحٍ ✔</span>' : ''}
        ${d.smoker  === false ? '<span class="card-badge">غير مدخن</span>' : ''}`
-    : `${d.hijab     ? `<span class="card-badge">${d.hijab}</span>` : ''}
+    : `${d.hijab     ? `<span class="card-badge">${esc(d.hijab)}</span>` : ''}
        ${d.isWorking === true ? '<span class="card-badge">تعمل</span>' : ''}`;
 
   const extra1Key = isMaleProf ? 'الوظيفة'    : 'الحجاب';
@@ -2306,14 +2316,14 @@ function buildCard(d, i) {
 
   const sendBtn = alreadySent
     ? `<button class="btn-send-req sent" disabled>✔ تم الإرسال</button>`
-    : `<button class="btn-send-req" onclick="event.stopPropagation();sendRequest('${d._id}',this)">💌 إرسال طلب</button>`;
+    : `<button class="btn-send-req" onclick="event.stopPropagation();sendRequest('${profileId}',this)">💌 إرسال طلب</button>`;
 
   return `
-  <div class="card" onclick="openModal('${d._id}')">
+  <div class="card" onclick="openModal('${profileId}')">
     <div class="card-top">
       <div class="card-id">${isMaleProf ? '🧔' : '👩'} ملف #${num}</div>
       <div class="card-age">${age !== null ? age : '—'}<span>سنة</span></div>
-      <div class="card-city">📍 ${d.city||'—'} · ${d.nationality||'—'}</div>
+      <div class="card-city">📍 ${esc(d.city||'—')} · ${esc(d.nationality||'—')}</div>
       <div class="card-badge-wrap">${badges}</div>
     </div>
     <div class="card-body">
@@ -2323,11 +2333,11 @@ function buildCard(d, i) {
       </div>
       <div class="card-row">
         <span class="card-row-key">المؤهل</span>
-        <span class="card-row-val">${d.education||'—'}</span>
+        <span class="card-row-val">${esc(d.education||'—')}</span>
       </div>
       <div class="card-row">
         <span class="card-row-key">${extra1Key}</span>
-        <span class="card-row-val" title="${extra1Val}">${extra1Val}</span>
+        <span class="card-row-val" title="${esc(extra1Val)}">${esc(extra1Val)}</span>
       </div>
       <div class="card-row">
         <span class="card-row-key">حفظ القرآن</span>
@@ -2335,12 +2345,12 @@ function buildCard(d, i) {
       </div>
       <div class="card-row">
         <span class="card-row-key">التعدد</span>
-        <span class="card-row-val">${d.acceptPolygamy||'—'}</span>
+        <span class="card-row-val">${esc(d.acceptPolygamy||'—')}</span>
       </div>
     </div>
     <div class="card-foot">
       ${sendBtn}
-      <button class="btn-details" onclick="event.stopPropagation();openModal('${d._id}')">التفاصيل ←</button>
+      <button class="btn-details" onclick="event.stopPropagation();openModal('${profileId}')">التفاصيل ←</button>
     </div>
   </div>`;
 }
@@ -2395,6 +2405,7 @@ function buildReqCard(req, idx) {
   const education   = edu.education    || '';
   const marStatus   = mar.maritalStatus|| '';
   const icon        = (other?.profileModel === 'Male') ? '🧔' : '👩';
+  const requestId   = idAttr(req._id);
 
   const dateStr = req.createdAt
     ? new Date(req.createdAt).toLocaleDateString('ar-EG', { year:'numeric', month:'short', day:'numeric' })
@@ -2405,19 +2416,19 @@ function buildReqCard(req, idx) {
 
   const tags = [
     age         ? `<span class="req-tag">🎂 ${age} سنة</span>`    : '',
-    city        ? `<span class="req-tag">📍 ${city}</span>`        : '',
-    nationality ? `<span class="req-tag">🌍 ${nationality}</span>` : '',
-    education   ? `<span class="req-tag">🎓 ${education}</span>`   : '',
-    marStatus   ? `<span class="req-tag">💍 ${marStatus}</span>`   : ''
+    city        ? `<span class="req-tag">📍 ${esc(city)}</span>`   : '',
+    nationality ? `<span class="req-tag">🌍 ${esc(nationality)}</span>` : '',
+    education   ? `<span class="req-tag">🎓 ${esc(education)}</span>`   : '',
+    marStatus   ? `<span class="req-tag">💍 ${esc(marStatus)}</span>`   : ''
   ].filter(Boolean).join('');
 
   const actionBtns = isReceived && req.status === 'pending'
-    ? `<button class="btn-accept" onclick="updateRequestStatus('${req._id}','accepted',this.closest('.req-card'))">✔ قبول</button>
-       <button class="btn-reject" onclick="updateRequestStatus('${req._id}','rejected',this.closest('.req-card'))">✖ رفض</button>`
+    ? `<button class="btn-accept" onclick="updateRequestStatus('${requestId}','accepted',this.closest('.req-card'))">✔ قبول</button>
+       <button class="btn-reject" onclick="updateRequestStatus('${requestId}','rejected',this.closest('.req-card'))">✖ رفض</button>`
     : '';
 
   const viewBtn = other?._id
-    ? `<button class="btn-details" onclick="jumpToProfile('${other._id}')">عرض الملف ←</button>`
+    ? `<button class="btn-details" onclick="jumpToProfile('${idAttr(other._id)}')">عرض الملف ←</button>`
     : '';
 
   return `
@@ -2425,13 +2436,13 @@ function buildReqCard(req, idx) {
     <div class="req-card-head">
       <div class="req-card-info">
         <h3>${icon} طلب زواج ${isReceived ? 'مُستلم' : 'مُرسل'} #${idx + 1}</h3>
-        <div class="req-card-meta">رقم الطلب: ${String(req._id).slice(-8).toUpperCase()}</div>
+        <div class="req-card-meta">رقم الطلب: ${esc(String(req._id).slice(-8).toUpperCase())}</div>
       </div>
       <div class="req-card-right">
         <span class="status-badge ${statusClass[req.status] || 'status-pending'}">
-          ${statusLbl[req.status] || req.status}
+          ${esc(statusLbl[req.status] || req.status)}
         </span>
-        <span class="req-date">📅 ${dateStr}</span>
+        <span class="req-date">📅 ${esc(dateStr)}</span>
       </div>
     </div>
     ${tags ? `<div class="req-card-tags">${tags}</div>` : ''}
@@ -2553,27 +2564,28 @@ function openModal(id) {
   const icon       = isMaleProf ? '🧔' : '👩';
   const idx        = allData.indexOf(d) + 1 + (currentPage - 1) * PER_PAGE;
   const alreadySent= sentUserIds.has(String(d._id));
+  const profileId  = idAttr(d._id);
 
   document.getElementById('mTitle').textContent = `${icon} ملف #${idx}`;
   document.getElementById('mMeta').innerHTML = `
-    <span>📍 ${d.nationality||'—'}</span>
+    <span>📍 ${esc(d.nationality||'—')}</span>
     <span>🎂 ${age !== null ? age + ' سنة' : '—'}</span>
-    <span>🏙 ${d.city||'—'}</span>`;
+    <span>🏙 ${esc(d.city||'—')}</span>`;
 
   let html = `
     <div class="msec">
       <div class="id-section mf">
-        <div class="card-id mf-k"> ملف #${d._id}</div>
-        <button class="copy-btn " onclick="copyId('${d._id}')">نسخ</button>
+        <div class="card-id mf-k"> ملف #${esc(d._id)}</div>
+        <button class="copy-btn " onclick="copyId('${profileId}')">نسخ</button>
       </div>
       <div class="msec-title">👤 البيانات الأساسية</div>
       <div class="mfields">
         <div class="mf"><div class="mf-k">العمر</div><div class="mf-v">${age !== null ? age + ' سنة' : '—'}</div></div>
         <div class="mf"><div class="mf-k">الجنسية</div><div class="mf-v">${sv(d.nationality)}</div></div>
         <div class="mf"><div class="mf-k">لون البشرة</div><div class="mf-v">${sv(d.skinColor)}</div></div>
-        <div class="mf"><div class="mf-k">الوزن / الطول</div><div class="mf-v">${d.weight?d.weight+' كجم':''} ${d.height?d.height+' سم':''}</div></div>
+        <div class="mf"><div class="mf-k">الوزن / الطول</div><div class="mf-v">${d.weight?esc(d.weight)+' كجم':''} ${d.height?esc(d.height)+' سم':''}</div></div>
         ${!isMaleProf ? `<div class="mf"><div class="mf-k">الحجاب</div><div class="mf-v">${sv(d.hijab)}</div></div>` : ''}
-        ${d.description ? `<div class="mf full"><div class="mf-k">نبذة شخصية</div><div class="mf-v">${d.description}</div></div>` : ''}
+        ${d.description ? `<div class="mf full"><div class="mf-k">نبذة شخصية</div><div class="mf-v">${esc(d.description)}</div></div>` : ''}
       </div>
     </div>
 
@@ -2586,7 +2598,7 @@ function openModal(id) {
           ? `<div class="mf"><div class="mf-k">الوظيفة</div><div class="mf-v">${sv(d.job)}</div></div>`
           : `<div class="mf"><div class="mf-k">تعمل</div><div class="mf-v">${boolTxt(d.isWorking)}</div></div>
              <div class="mf"><div class="mf-k">قبول ترك العمل</div><div class="mf-v">${sv(d.acceptLeaveWork)}</div></div>`}
-        ${d.jobDescription ? `<div class="mf full"><div class="mf-k">وصف العمل</div><div class="mf-v">${d.jobDescription}</div></div>` : ''}
+        ${d.jobDescription ? `<div class="mf full"><div class="mf-k">وصف العمل</div><div class="mf-v">${esc(d.jobDescription)}</div></div>` : ''}
       </div>
     </div>
 
@@ -2596,7 +2608,7 @@ function openModal(id) {
         <div class="mf"><div class="mf-k">المدينة</div><div class="mf-v">${sv(d.city)}</div></div>
         <div class="mf"><div class="mf-k">مغترب</div><div class="mf-v">${sv(d.expatriate)}</div></div>
         ${isMaleProf ? `<div class="mf"><div class="mf-k">السكن الزوجي</div><div class="mf-v">${sv(d.maritalHome)}</div></div>` : ''}
-        ${d.maritalHomeDesc ? `<div class="mf full"><div class="mf-k">وصف السكن</div><div class="mf-v">${d.maritalHomeDesc}</div></div>` : ''}
+        ${d.maritalHomeDesc ? `<div class="mf full"><div class="mf-k">وصف السكن</div><div class="mf-v">${esc(d.maritalHomeDesc)}</div></div>` : ''}
       </div>
     </div>
 
@@ -2606,7 +2618,7 @@ function openModal(id) {
         <div class="mf"><div class="mf-k">مهنة الوالد</div><div class="mf-v">${sv(d.fatherJob)}</div></div>
         <div class="mf"><div class="mf-k">مهنة الوالدة</div><div class="mf-v">${sv(d.motherJob)}</div></div>
         <div class="mf"><div class="mf-k">الوالدان منفصلان</div><div class="mf-v">${boolTxt(d.parentsSeparated)}</div></div>
-        ${d.siblingsInfo ? `<div class="mf full"><div class="mf-k">الإخوة والأخوات</div><div class="mf-v">${d.siblingsInfo}</div></div>` : ''}
+        ${d.siblingsInfo ? `<div class="mf full"><div class="mf-k">الإخوة والأخوات</div><div class="mf-v">${esc(d.siblingsInfo)}</div></div>` : ''}
       </div>
     </div>
 
@@ -2615,7 +2627,7 @@ function openModal(id) {
       <div class="mfields">
         <div class="mf"><div class="mf-k">الحالة</div><div class="mf-v">${sv(d.maritalStatus)}</div></div>
         <div class="mf"><div class="mf-k">نوع الزواج</div><div class="mf-v">${sv(d.marriageType)}</div></div>
-        <div class="mf"><div class="mf-k">عدد الأولاد</div><div class="mf-v">${d.haveChildren||'0'}</div></div>
+        <div class="mf"><div class="mf-k">عدد الأولاد</div><div class="mf-v">${esc(d.haveChildren)||'0'}</div></div>
         <div class="mf"><div class="mf-k">التعدد</div><div class="mf-v">${sv(d.acceptPolygamy)}</div></div>
         <div class="mf"><div class="mf-k">يريد الإنجاب</div><div class="mf-v">${sv(d.wantChildren)}</div></div>
       </div>
@@ -2636,28 +2648,28 @@ function openModal(id) {
 
   // Partner requirements
   if (isMaleProf) {
-    const hijabTags = (d.brideHijab||[]).map(h => `<span class="tag">${h}</span>`).join('');
+    const hijabTags = (d.brideHijab||[]).map(h => `<span class="tag">${esc(h)}</span>`).join('');
     html += `
     <div class="msec">
       <div class="msec-title">🌸 مواصفات الزوجة المطلوبة</div>
       <div class="mfields">
-        <div class="mf"><div class="mf-k">نطاق العمر</div><div class="mf-v">${d.brideMinAge||'—'} — ${d.brideMaxAge||'—'} سنة</div></div>
+        <div class="mf"><div class="mf-k">نطاق العمر</div><div class="mf-v">${esc(d.brideMinAge)||'—'} — ${esc(d.brideMaxAge)||'—'} سنة</div></div>
         <div class="mf"><div class="mf-k">المؤهل</div><div class="mf-v">${sv(d.brideEducation)}</div></div>
         <div class="mf"><div class="mf-k">العمل</div><div class="mf-v">${sv(d.brideWork)}</div></div>
         <div class="mf full"><div class="mf-k">الحجاب المقبول</div>
           <div class="mf-v"><div class="tags-wrap">${hijabTags||"<span class='nd'>—</span>"}</div></div></div>
-        ${d.brideDesc ? `<div class="mf full"><div class="mf-k">ملاحظات</div><div class="mf-v">${d.brideDesc}</div></div>` : ''}
+        ${d.brideDesc ? `<div class="mf full"><div class="mf-k">ملاحظات</div><div class="mf-v">${esc(d.brideDesc)}</div></div>` : ''}
       </div>
     </div>`;
   } else {
-    const mTags = (d.groomMaritalStatus||[]).map(h => `<span class="tag">${h}</span>`).join('');
-    const eTags = (d.groomEducation||[]).map(h => `<span class="tag">${h}</span>`).join('');
-    const rTags = (d.groomReligion||[]).map(h => `<span class="tag">${h}</span>`).join('');
+    const mTags = (d.groomMaritalStatus||[]).map(h => `<span class="tag">${esc(h)}</span>`).join('');
+    const eTags = (d.groomEducation||[]).map(h => `<span class="tag">${esc(h)}</span>`).join('');
+    const rTags = (d.groomReligion||[]).map(h => `<span class="tag">${esc(h)}</span>`).join('');
     html += `
     <div class="msec">
       <div class="msec-title">💎 مواصفات الزوج المطلوب</div>
       <div class="mfields">
-        <div class="mf"><div class="mf-k">نطاق العمر</div><div class="mf-v">${d.groomMinAge||'—'} — ${d.groomMaxAge||'—'} سنة</div></div>
+        <div class="mf"><div class="mf-k">نطاق العمر</div><div class="mf-v">${esc(d.groomMinAge)||'—'} — ${esc(d.groomMaxAge)||'—'} سنة</div></div>
         <div class="mf"><div class="mf-k">الجنسية</div><div class="mf-v">${sv(d.groomNationality)}</div></div>
         <div class="mf"><div class="mf-k">السكن الزوجي</div><div class="mf-v">${sv(d.groomMaritalHome)}</div></div>
         <div class="mf"><div class="mf-k">قبول التعدد</div><div class="mf-v">${sv(d.groomPolygamy)}</div></div>
@@ -2670,7 +2682,7 @@ function openModal(id) {
           <div class="mf-v"><div class="tags-wrap">${eTags||"<span class='nd'>—</span>"}</div></div></div>
         <div class="mf full"><div class="mf-k">المستوى الديني</div>
           <div class="mf-v"><div class="tags-wrap">${rTags||"<span class='nd'>—</span>"}</div></div></div>
-        ${d.groomDesc ? `<div class="mf full"><div class="mf-k">ملاحظات</div><div class="mf-v">${d.groomDesc}</div></div>` : ''}
+        ${d.groomDesc ? `<div class="mf full"><div class="mf-k">ملاحظات</div><div class="mf-v">${esc(d.groomDesc)}</div></div>` : ''}
       </div>
     </div>`;
   }
@@ -2688,7 +2700,7 @@ document.getElementById('mFoot').innerHTML = `
          </button>`
       : `<button
            class="btn-modal-send"
-           onclick="sendRequest('${d._id}', this)"
+           onclick="sendRequest('${profileId}', this)"
          >
            💌 إرسال طلب زواج
          </button>`
@@ -2696,7 +2708,7 @@ document.getElementById('mFoot').innerHTML = `
 
   <button
     class="btn-modal-send telegram-contact-btn"
-    onclick="contactAdminOnTelegram('${d._id}')"
+    onclick="contactAdminOnTelegram('${profileId}')"
   >
     💬 طلب التواصل
   </button>
@@ -2818,12 +2830,7 @@ function flatten(u) {
 /* ═══════════════════════════════════════
    HELPERS
 ═══════════════════════════════════════ */
-/* Minimal HTML escape — used for values that come from API error messages / IDs */
-function esc(s) {
-  return String(s ?? '').replace(/[&<>"']/g, c => (
-    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
-  ));
-}
+/* الهروب بقى في ملف واحد مشترك — شوف أول السكربت */
 function calcAge(bd) {
   if (!bd) return null;
   const d = new Date(bd), n = new Date();
@@ -2833,7 +2840,7 @@ function calcAge(bd) {
   return a;
 }
 function sv(v) {
-  return (v == null || v === '') ? `<span class="nd">—</span>` : v;
+  return (v == null || v === '') ? `<span class="nd">—</span>` : esc(v);
 }
 function boolTxt(v) {
   if (v === true  || v === 'true')  return `<span class="tick">✔ نعم</span>`;
@@ -2841,9 +2848,10 @@ function boolTxt(v) {
   return `<span class="nd">—</span>`;
 }
 function quranTxt(n) {
-  if (!n || n === 0) return 'لا يحفظ';
-  if (n === 30)      return '30 جزءاً ⭐';
-  return `${n} جزء`;
+  const parts = Number(n);
+  if (!Number.isFinite(parts) || parts === 0) return 'لا يحفظ';
+  if (parts === 30) return '30 جزءاً ⭐';
+  return `${parts} جزء`;
 }
 function maritalBadge(s) {
   const m = {
@@ -2852,7 +2860,7 @@ function maritalBadge(s) {
     'أرمل':'badge-purple','أرملة':'badge-purple',
     'أعزب سبق له عقد أو كتب كتاب':'badge-blue'
   };
-  return s ? `<span class="badge ${m[s]||'badge-gray'}">${s}</span>` : '—';
+  return s ? `<span class="badge ${m[s]||'badge-gray'}">${esc(s)}</span>` : '—';
 }
 </script>
 </body>
