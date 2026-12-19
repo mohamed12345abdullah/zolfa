@@ -3,6 +3,8 @@ const Female = require('../models/female');
 const User = require('../models/user');
 const asyncHandler = require('../utils/asyncHandler');
 const AppError = require('../utils/AppError');
+const { readPagination, paginationMeta } = require('../utils/pagination');
+const { isPrivileged } = require('../utils/userView');
 
 // الاستمارة مالهاش حقل "صاحب" جوه الموديل، فالعلاقة موجودة في User.profileRef.
 // الدالة دي بتتأكد إن المستخدم الحالي هو صاحب الاستمارة أو أدمن،
@@ -93,13 +95,25 @@ const getFemaleForm = asyncHandler(async (req, res) => {
     });
 });
 const getFemaleForms = asyncHandler(async (req, res) => {
-    // TODO: Add pagination and filtering
-    // add pagination
-    const females = await Female.find({ deleted: { $ne: true } });
-    res.status(200).json({ 
-        success: true, 
+    const pagination = readPagination(req.query);
+
+    // flag الـ public بقى بيتحترم: المستخدم العادي بيشوف الاستمارات اللي
+    // صاحبها سامح بعرضها، واستمارته هو. الأدمن والمدير بيشوفوا الكل.
+    const filter = { deleted: { $ne: true } };
+    if (!isPrivileged(req.user)) {
+        filter.$or = [{ public: true }, { _id: req.user.profileRef }];
+    }
+
+    const [females, total] = await Promise.all([
+        Female.find(filter).sort({ createdAt: -1 }).skip(pagination.skip).limit(pagination.limit),
+        Female.countDocuments(filter)
+    ]);
+
+    res.status(200).json({
+        success: true,
         message: "Female forms fetched successfully",
-        females 
+        females,
+        ...paginationMeta(pagination, females.length, total)
     });
 });
 

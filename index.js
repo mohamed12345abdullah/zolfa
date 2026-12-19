@@ -93,6 +93,11 @@ app.use("/uploads", express.static("uploads"));
 // يقوم، فيرجع 500 "Operation ... buffering timed out after 10000ms".
 app.use("/api", requireDatabase);
 
+// حد عام على كل الـ API: يمنع سحب القوايم بسرعة من غير ما يضايق
+// الاستخدام العادي (شوف middlewares/rateLimit.js)
+const { apiLimiter } = require("./middlewares/rateLimit");
+app.use("/api", apiLimiter);
+
 // نقطة واحدة لإخفاء البيانات الحساسة في الاستمارات (بيانات التواصل والدين
 // والصحة) عن المستخدم العادي، والأدمن والمراجعين بيشوفوا كل حاجة.
 // شوف utils/profileVisibility.js

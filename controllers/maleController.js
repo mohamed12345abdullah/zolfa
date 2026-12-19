@@ -2,6 +2,8 @@
 const Male = require('../models/male');
 const User = require('../models/user');
 const asyncHandler = require('../utils/asyncHandler');
+const { readPagination, paginationMeta } = require('../utils/pagination');
+const { isPrivileged } = require('../utils/userView');
 
 const addMaleForm = asyncHandler(async (req, res) => {
 
@@ -44,11 +46,26 @@ const getMaleForm = asyncHandler(async (req, res) => {
     res.status(200).json(male);
 });
 const getMaleForms = asyncHandler(async (req, res) => {
-    // TODO: Add pagination and filtering
-    // add pagination
-    const males = await Male.find();
-    const users = await User.find().populate('profileRef');
-    res.status(200).json({ males, success: true, message: "Male forms fetched successfully" });
+    const pagination = readPagination(req.query);
+
+    // المسار ده للأدمن والمدير (شوف routes/male.js)، فبيشوفوا كل الاستمارات.
+    // لو اتفتح لمستخدم عادي يوم، هيشوف اللي public بس.
+    const filter = {};
+    if (!isPrivileged(req.user)) {
+        filter.public = true;
+    }
+
+    const [males, total] = await Promise.all([
+        Male.find(filter).sort({ createdAt: -1 }).skip(pagination.skip).limit(pagination.limit),
+        Male.countDocuments(filter)
+    ]);
+
+    res.status(200).json({
+        males,
+        success: true,
+        message: "Male forms fetched successfully",
+        ...paginationMeta(pagination, males.length, total)
+    });
 });
 
 

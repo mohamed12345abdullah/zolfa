@@ -60,6 +60,40 @@ document.getElementById("overlay").addEventListener("click", () => {
 // ============================================================
 // LOAD DATA
 // ============================================================
+// الـ API بقى بيرجع صفحة واحدة كل مرة، واللوحة محتاجة كل الاستمارات
+// علشان الفلاتر والإحصائيات تشتغل زي الأول، فبنجيب الصفحات ورا بعض.
+const PAGE_SIZE = 100;
+const MAX_PAGES = 50;
+
+async function fetchAllForms(token) {
+  const collected = [];
+  let page = 1;
+  let totalPages = 1;
+
+  do {
+    const res = await fetch(`${API_URL}?page=${page}&limit=${PAGE_SIZE}`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token,
+      },
+    });
+
+    if (!res.ok) {
+      const error = new Error(`HTTP ${res.status}`);
+      error.status = res.status;
+      throw error;
+    }
+
+    const json = await res.json();
+    if (Array.isArray(json.males)) collected.push(...json.males);
+    totalPages = Number(json.totalPages) || 1;
+    page += 1;
+  } while (page <= totalPages && page <= MAX_PAGES);
+
+  return collected;
+}
+
 async function loadData() {
   showState("loading");
 
@@ -74,32 +108,21 @@ async function loadData() {
   }
 
   try {
-    const res = await fetch(API_URL,{
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + token,
-      },
-    });
-    if (res.status === 401) {
+    allData = await fetchAllForms(token);
+    init();
+  } catch (err) {
+    if (err && err.status === 401) {
       showUnauthorized("انتهت الجلسة، سجل دخول من جديد");
       return;
     }
-    if (res.status === 403) {
+    if (err && err.status === 403) {
       showUnauthorized("لوحة التحكم متاحة للأدمن والمديرين فقط");
       return;
     }
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const json = await res.json();
-    allData = json.males || [];
-    init();
-  } catch (err) {
     console.error(err);
     // Fallback: use the sample data from the document
     init();
-    // Uncomment next 2 lines to show error instead of using sample data:
-    showState("error", err.message || "تعذّر الاتصال بالـ API");
-    return;
+    showState("error", (err && err.message) || "تعذّر الاتصال بالـ API");
   }
 }
 
