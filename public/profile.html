@@ -1761,6 +1761,14 @@ const loggedProfileModel = loggedUser?.profileModel || '';          // 'Male' | 
 const viewingGender      = loggedProfileModel === 'Male' ? 'female' : 'male';  // what we're looking at
 
 /* ═══════════════════════════════════════
+   SEND-REQUEST BUTTON VISIBILITY
+   السيرفر بيرفض أي طلب من حساب بنت (403 في /api/requests/send)،
+   فمش منطقي نعرض الزرار ونخلي المستخدمة تدوس عليه وتاخد خطأ.
+   الزرار بيظهر لحسابات الولاد بس.
+═══════════════════════════════════════ */
+const canSendRequest = loggedProfileModel === 'Male';
+
+/* ═══════════════════════════════════════
    STATE
 ═══════════════════════════════════════ */
 const PER_PAGE =10;
@@ -2314,9 +2322,11 @@ function buildCard(d, i) {
   const extra1Key = isMaleProf ? 'الوظيفة'    : 'الحجاب';
   const extra1Val = isMaleProf ? (d.job||'—') : (d.hijab||'—');
 
-  const sendBtn = alreadySent
-    ? `<button class="btn-send-req sent" disabled>✔ تم الإرسال</button>`
-    : `<button class="btn-send-req" onclick="event.stopPropagation();sendRequest('${profileId}',this)">💌 إرسال طلب</button>`;
+  const sendBtn = !canSendRequest
+    ? ''
+    : alreadySent
+      ? `<button class="btn-send-req sent" disabled>✔ تم الإرسال</button>`
+      : `<button class="btn-send-req" onclick="event.stopPropagation();sendRequest('${profileId}',this)">💌 إرسال طلب</button>`;
 
   return `
   <div class="card" onclick="openModal('${profileId}')">
@@ -2694,16 +2704,18 @@ function openModal(id) {
   // Modal footer — send request button
 document.getElementById('mFoot').innerHTML = `
   ${
-    alreadySent
-      ? `<button class="btn-modal-send sent" disabled>
-           ✔ تم إرسال طلب الزواج بالفعل
-         </button>`
-      : `<button
-           class="btn-modal-send"
-           onclick="sendRequest('${profileId}', this)"
-         >
-           💌 إرسال طلب زواج
-         </button>`
+    !canSendRequest
+      ? ''
+      : alreadySent
+        ? `<button class="btn-modal-send sent" disabled>
+             ✔ تم إرسال طلب الزواج بالفعل
+           </button>`
+        : `<button
+             class="btn-modal-send"
+             onclick="sendRequest('${profileId}', this)"
+           >
+             💌 إرسال طلب زواج
+           </button>`
   }
 
   <button
