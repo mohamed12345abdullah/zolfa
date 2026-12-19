@@ -3,6 +3,7 @@ const User = require("../models/user");
 const asyncHandler = require("../utils/asyncHandler");
 const AppError = require("../utils/AppError");
 const sendEmail = require("../utils/sendEmail");
+const Logger = require("../utils/logger");
 const newRequestEmail=require("../utils/newRequestEmail")
 const remindEmail=require("../utils/remindEmail")
 
@@ -23,12 +24,29 @@ const sendRequest = asyncHandler(async (req, res) => {
         });
     } 
     const {toUserId} = req.body;
+
+    if (!toUserId) {
+        return res.status(400).json({
+            success: false,
+            message: "لازم تحدد المستخدم اللي هيوصله الطلب"
+        });
+    }
+
+    // مينفعش تبعت طلب لنفسك
+    if (String(toUserId) === String(fromUser._id)) {
+        return res.status(400).json({
+            success: false,
+            message: "مش ممكن تبعت طلب لنفسك"
+        });
+    }
+
+    // منع التكرار بين نفس الشخصين بس.
+    // قبل كده كان بيتبلوك أي طلب فيه أي طرف من الطرفين، فلو حد عنده
+    // طلب قديم مع شخص تاني، مبقاش يقدر يبعت طلب لأي حد خالص.
     const existingRequest = await Request.findOne({
         $or: [
-            { from: fromUser._id },
-            { to: fromUser._id },
-            { from: toUserId },
-            { to: toUserId }
+            { from: fromUser._id, to: toUserId },
+            { from: toUserId, to: fromUser._id }
         ],
         status: { $ne: "rejected" }
     });
@@ -73,9 +91,22 @@ const sendRequest = asyncHandler(async (req, res) => {
         });
     }
     
-    const htmlTemp=newRequestEmail(toUserUpdated.name,process.env.BASE_URL)
+    const htmlTemp=newRequestEmail({name: toUserUpdated.name, url: process.env.BASE_URL})
     const subject="وصلك طلب جديد على زلفى 💚"
-    sendEmail("mohamed12345abdullah@gmail.com",subject,htmlTemp);
+
+    // الإيميل بيروح للطرف التاني في الطلب (اللي المفروض يرد)،
+    // مش لإيميل صاحب الموقع. وبنستنى الإرسال بدل ما نسيبه شغال في الخلفية
+    // علشان لو الإرسال فشل نعرف نسجله في اللوج.
+    const emailSent = await sendEmail({
+        email: toUserUpdated.email,
+        subject,
+        html: htmlTemp
+    });
+
+    if (emailSent instanceof AppError) {
+        // الطلب نفسه اتعمل بنجاح، فمش بنفشل الطلب علشان الإيميل
+        Logger.warn('فشل إرسال إيميل الطلب الجديد', { email: toUserUpdated.email });
+    }
     res.status(201).json({
         success: true,
         message: "Request sent successfully",
@@ -233,17 +264,27 @@ const requests = await Request.find({status:'pending'},{to:1})
 
 
   
-    requests.forEach(request=>{
-        console.log(request.to.name);
-        
-    const htmlTemp=remindEmail({name:request.to.name,url:process.env.BASE_URL})
-    const subject="وصلك طلب جديد على زلفى 💚"
-    sendEmail({
-        email:request.to.email,
-        subject,
-        html:htmlTemp}
-    );
-    })
+    // for-await بدل forEach: كده كل إيميل بيستنى اللي قبله،
+    // ومفيش عشرات الإيميلات بتتبعت في نفس اللحظة على نفس حساب الإيميل
+    // (وده اللي كان بيخلي جوجل يرفض الإرسال).
+    for (const request of requests) {
+        if (!request.to || !request.to.email) {
+            continue;
+        }
+
+        const htmlTemp=remindEmail({name:request.to.name,url:process.env.BASE_URL})
+        const subject="وصلك طلب جديد على زلفى 💚"
+
+        const emailSent = await sendEmail({
+            email:request.to.email,
+            subject,
+            html:htmlTemp
+        });
+
+        if (emailSent instanceof AppError) {
+            Logger.warn('فشل إرسال إيميل التذكير', { email: request.to.email });
+        }
+    }
 
 
 
