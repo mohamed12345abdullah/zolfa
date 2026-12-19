@@ -71,14 +71,23 @@ app.use((req, res, next) => {
 });
 
 // Import route handlers
+const requireDatabase = require("./middlewares/requireDatabase");
 const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
 const statisticsRouter=require("./routes/statRouter");
     
 // Static files
+// الصفحات الثابتة بتتقدم قبل أي حاجة ليها علاقة بالداتابيز، فبتفضل سريعة
+// وبتشتغل حتى لو الداتابيز واقعة أو لسه بتتصل
 app.use("/", express.static(path.join(__dirname, "public")));
 app.use("/uploads", express.static("uploads"));
-   
+
+// كل مسارات الـ API بتعدي من هنا الأول: الطلب بيستنى اتصال الداتابيز
+// المشترك لحد ما يبقى جاهز، ولو الاتصال فشل فعلاً بيرجع 503 نضيف.
+// قبل كده كان أول طلب بعد أي cold start بيسأل الداتابيز قبل ما الاتصال
+// يقوم، فيرجع 500 "Operation ... buffering timed out after 10000ms".
+app.use("/api", requireDatabase);
+
 // API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
@@ -128,9 +137,12 @@ const server = app.listen(port, () => {
   Logger.info(`  Server is running on port ${port}`);
 });
 
+// بنبدأ الاتصال بدري علشان أول طلب يلاقيه جاهز أو شغال،
+// لكن مش بنستناه هنا (الصفحات الثابتة مش محتاجاه).
+// الاتصال واحد ومشترك ومش بيتقفل، وأي طلب API بيستناه بنفسه في
+// middlewares/requireDatabase.js
 connectMongoose.connectDB().catch((error) => {
-  // مش بنقفل السيرفر: الصفحات الثابتة والـ API اللي مش محتاج داتابيز
-  // لازم يفضلوا شغالين حتى لو الداتابيز وقعت أو اتأخرت
+  // مش بنقفل السيرفر: الصفحات الثابتة لازم تفضل شغالة حتى لو الداتابيز وقعت
   Logger.error("MongoDB connection failed, server keeps serving static pages", {
     error: error.message
   });
