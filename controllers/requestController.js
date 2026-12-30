@@ -43,12 +43,15 @@ const sendRequest = asyncHandler(async (req, res) => {
     // منع التكرار بين نفس الشخصين بس.
     // قبل كده كان بيتبلوك أي طلب فيه أي طرف من الطرفين، فلو حد عنده
     // طلب قديم مع شخص تاني، مبقاش يقدر يبعت طلب لأي حد خالص.
+
     const existingRequest = await Request.findOne({
-        $or: [
-            { from: fromUser._id, to: toUserId },
-            { from: toUserId, to: fromUser._id }
-        ],
-        status: { $ne: "rejected" }
+    $or: [
+        { from: fromUser._id },
+        { to: fromUser._id },
+        { from: toUserId },
+        { to: toUserId }
+    ],
+    status: { $ne: "rejected" }
     });
     if(existingRequest) {
         return res.status(400).json({

@@ -87,6 +87,10 @@ const auth = async (req, res, next) => {
         }
 
         const decoded = verifyToken(token);
+        if (decoded.type === 'external_service') {
+            throw new AppError('invalid token', 401);
+        }
+
         const user = await User.findOne({ 
             _id: decoded.id,
         });

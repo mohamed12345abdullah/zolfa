@@ -18,9 +18,7 @@ const port = process.env.PORT || 3000;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// السيرفر ورا بروكسي واحد (Vercel / Nginx)، فلازم نقوله كده
-// علشان يقرأ IP الزائر الحقيقي من X-Forwarded-For، وحد المحاولات
-// في rate limit يتحسب لكل زائر لوحده بدل ما يتحسب للبروكسي كله
+
 app.set('trust proxy', 1);
 
 // CORS مقتصر على دومين الموقع نفسه بس (والبورتات المحلية للتطوير)
@@ -79,6 +77,7 @@ const requireDatabase = require("./middlewares/requireDatabase");
 const redactProfiles = require("./middlewares/redactProfiles");
 const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
+const externalServicesRoutes = require("./routes/externalServices.routes");
 const statisticsRouter=require("./routes/statRouter");
     
 // Static files
@@ -107,6 +106,7 @@ app.use(redactProfiles);
 // API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/v1/external-services", externalServicesRoutes);
 app.use("/api/maleForms", require("./routes/male"));
 app.use("/api/femaleForms", require("./routes/female"));
 app.use("/api/requests", require("./routes/requestRouter"));
