@@ -160,7 +160,7 @@
   </style>
 </head>
 <body>
-  <main class="card">
+  <main class="card" id="external-services-page" hidden>
     <a class="back-link" href="/manager-dashboard.html">Back to dashboard</a>
     <h1>External Service Access</h1>
     <p class="intro">Generate a short-lived token for an external service. Keep it private and share it only with the service that needs access.</p>
@@ -202,6 +202,7 @@
     const grantedPermissions = document.getElementById('granted-permissions');
     const copyButton = document.getElementById('copy-token');
     const copyStatus = document.getElementById('copy-status');
+    const externalServicesPage = document.getElementById('external-services-page');
     const permissionInputs = Array.from(form.querySelectorAll('input[name="permissions"]'));
     const fullAccessInput = permissionInputs.find((input) => input.value === 'full_access');
 
@@ -216,8 +217,19 @@
 
     permissionInputs.forEach((input) => input.addEventListener('change', updatePermissionOptions));
 
-    if (!localStorage.getItem('token')) {
+    let sessionUser = null;
+    try {
+      sessionUser = JSON.parse(localStorage.getItem('user') || 'null');
+    } catch (error) {
+      console.error('Could not read the current user role:', error);
+    }
+
+    if (!localStorage.getItem('token') || !sessionUser) {
       window.location.replace('/login.html');
+    } else if (!['admin', 'manager'].includes(sessionUser.role)) {
+      window.location.replace('/profile.html');
+    } else {
+      externalServicesPage.hidden = false;
     }
 
     form.addEventListener('submit', async (event) => {
