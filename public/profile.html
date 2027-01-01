@@ -1787,6 +1787,16 @@ let filterTimer = null;
 let requestsData = { sent: [], received: [] };
 let sentUserIds  = new Set();   // _id of users we already sent a request to
 let reqsLoaded   = false;
+const FEMALE_HIJAB_FALLBACK_OPTIONS = [
+  'نقاب ألوان',
+  'نقاب أسود كامل',
+  'نقاب أسود كامل مع جوانتي',
+  'منتقبة نقاب كامل',
+  'منتقبة فقط',
+  'محجبة مختمرة',
+  'محجبة'
+];
+let femaleHijabOptions = FEMALE_HIJAB_FALLBACK_OPTIONS;
 
 /* ═══════════════════════════════════════
    BOOT
@@ -1794,6 +1804,7 @@ let reqsLoaded   = false;
 if (ensureAuthenticated()) {
   renderUserId();
   buildFilters();
+  loadFemaleHijabOptions();
   loadPage(1);
   loadRequests();
 }
@@ -1967,8 +1978,7 @@ function buildFilters() {
       <label>نوع الحجاب</label>
       <select id="fHijab" onchange="applyFilters()">
         <option value="">الكل</option>
-        <option>نقاب أسود كامل</option><option>منتقبة فقط</option>
-        <option>محجبة مختمرة</option><option>محجبة</option>
+        ${femaleHijabOptions.map(option => `<option value="${esc(option)}">${esc(option)}</option>`).join('')}
       </select>
     </div>
     <div class="fg">
@@ -1982,6 +1992,27 @@ function buildFilters() {
 
   fp.innerHTML = commonTop
     + (viewingGender === 'male' ? maleExtra : femaleExtra);
+}
+
+async function loadFemaleHijabOptions() {
+  try {
+    const options = await apiFetch('/api/form-options');
+    if (!Array.isArray(options?.femaleHijab) || !options.femaleHijab.every(value => typeof value === 'string')) {
+      throw new Error('Invalid female hijab options response');
+    }
+
+    femaleHijabOptions = options.femaleHijab;
+    const select = document.getElementById('fHijab');
+    if (!select) return;
+
+    const selectedValue = select.value;
+    select.innerHTML = `<option value="">الكل</option>${femaleHijabOptions
+      .map(option => `<option value="${esc(option)}">${esc(option)}</option>`)
+      .join('')}`;
+    select.value = selectedValue;
+  } catch (error) {
+    console.error('Failed to load female hijab filter options:', error);
+  }
 }
 
 function clearFilters() {

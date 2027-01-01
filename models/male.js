@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const { sanitizeStringsPlugin } = require("../utils/sanitize");
 const { NATIONALITIES, CITIES } = require("../utils/formOptions");
+const { isAtLeast18 } = require("../utils/formValidation");
 
 const maleSchema = new mongoose.Schema({
 
@@ -17,10 +18,16 @@ const maleSchema = new mongoose.Schema({
             required: [true, 'birth date is required'],
             // تاريخ ميلاد في المستقبل مش منطقي، وكان بيدخل الداتابيز
             // ويظهر في القايمة "0 سنة" وفي أول الترتيب
-            validate: {
-                validator: (value) => !value || value.getTime() <= Date.now(),
-                message: 'تاريخ الميلاد لا يمكن أن يكون في المستقبل'
-            }
+            validate: [
+                {
+                    validator: (value) => !value || value.getTime() <= Date.now(),
+                    message: 'تاريخ الميلاد لا يمكن أن يكون في المستقبل'
+                },
+                {
+                    validator: (value) => !value || value.getTime() > Date.now() || isAtLeast18(value),
+                    message: 'لازم يكون السن 18 سنة على الأقل'
+                }
+            ]
         },
 
         nationality: {

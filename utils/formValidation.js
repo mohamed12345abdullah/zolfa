@@ -2,9 +2,7 @@
 // التحقق الأساسي في الـ schema (models/male.js و models/female.js)،
 // والملف ده بيجمّع الحاجتين اللي الـ controllers محتاجينها:
 //
-// 1) رفض تاريخ ميلاد في المستقبل قبل ما نوصل للداتابيز. لازم كده لأن
-//    التعديل بيستخدم findByIdAndUpdate اللي مش بيشغّل الـ validators
-//    بالافتراضي، فنتأكد بنفسنا في كل مسار كتابة.
+// 1) رفض تاريخ ميلاد في المستقبل قبل ما نوصل للداتابيز.
 // 2) تحويل ValidationError بتاع Mongoose لخطأ 400 برسالة عربية مفهومة،
 //    بدل ما يطلع 500 والرسالة التقنية بتاعة Mongoose.
 
@@ -15,6 +13,20 @@ const FUTURE_BIRTH_DATE_MESSAGE = 'تاريخ الميلاد لا يمكن أن 
 const isFutureDate = (value) => {
     const date = new Date(value);
     return !Number.isNaN(date.getTime()) && date.getTime() > Date.now();
+};
+
+const isAtLeast18 = (value) => {
+    const birthDate = new Date(value);
+    if (Number.isNaN(birthDate.getTime())) return false;
+
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const birthdayHasNotOccurred =
+        today.getMonth() < birthDate.getMonth() ||
+        (today.getMonth() === birthDate.getMonth() && today.getDate() < birthDate.getDate());
+
+    if (birthdayHasNotOccurred) age -= 1;
+    return age >= 18;
 };
 
 // بترمي 400 لو تاريخ الميلاد في الطلب في المستقبل
@@ -42,6 +54,7 @@ const toFormError = (error) => {
 module.exports = {
     FUTURE_BIRTH_DATE_MESSAGE,
     isFutureDate,
+    isAtLeast18,
     assertBirthDateNotFuture,
     toFormError
 };
