@@ -142,6 +142,9 @@
         transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
+      /* رسم المحافظات طويل (28 محافظة)، فبنتحرك جواه بدل ما الصفحة تطول */
+      .bars-scroll { max-height: 420px; overflow-y: auto; padding-inline-end: 4px; }
+
       .admins-table-wrap { overflow-x: auto; }
       table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
       th, td { text-align: start; padding: 12px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
@@ -297,6 +300,24 @@
               <h2>النوع بالأرقام</h2>
             </div>
             <div class="bars" id="genderBars"></div>
+          </section>
+        </div>
+
+        <div class="grid charts">
+          <section class="card">
+            <div class="card-head">
+              <h2>أعمار المتقدمين</h2>
+              <span class="muted" id="agesTotalLabel"></span>
+            </div>
+            <div class="bars" id="agesBars"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>المحافظات المقدمة</h2>
+              <span class="muted" id="citiesTotalLabel"></span>
+            </div>
+            <div class="bars bars-scroll" id="citiesBars"></div>
           </section>
         </div>
 
@@ -479,6 +500,28 @@
             { label: "ذكور", value: males, color: "var(--primary-500)" },
           ],
           females + males
+        );
+
+        // ── أعمار المتقدمين والمحافظات ──
+        // بنستخدم نفس renderBars اللي فوق (divs + CSS الموجود)، فمفيش
+        // مكتبة رسم جديدة ولا SVG مضاف.
+        const ages = Array.isArray(data.applicantAges) ? data.applicantAges : [];
+        const cities = Array.isArray(data.applicantCities) ? data.applicantCities : [];
+        const agesTotal = toNumber(data.applicantAgesTotal) || ages.reduce((sum, row) => sum + toNumber(row.count), 0);
+        const citiesTotal = toNumber(data.applicantCitiesTotal) || cities.reduce((sum, row) => sum + toNumber(row.count), 0);
+
+        $("agesTotalLabel").textContent = `${formatNumber(agesTotal)} معتمد`;
+        renderBars(
+          $("agesBars"),
+          ages.map((row) => ({ label: row.label, value: toNumber(row.count), color: "var(--primary-500)" })),
+          agesTotal
+        );
+
+        $("citiesTotalLabel").textContent = `${formatNumber(citiesTotal)} معتمد`;
+        renderBars(
+          $("citiesBars"),
+          cities.map((row) => ({ label: row.city, value: toNumber(row.count), color: "var(--secondary-500)" })),
+          citiesTotal
         );
 
         renderAdmins(admins);

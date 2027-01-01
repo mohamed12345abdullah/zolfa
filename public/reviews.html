@@ -643,7 +643,6 @@
   const BASE = '../api';
   let currentPage = 1;
   let totalPages = 1;
-  let perPage = null;           // detected dynamically from the first real page load
   let allUsers = [];
   let totalCount = 0;
   let statsCache = { all: 0, pending: 0, approved: 0, rejected: 0, paid: 0 };
@@ -672,15 +671,27 @@ if (!user || !['admin', 'manager'].includes(user.role)) {
   }
 
   /* ── FETCH DATA (paged list) ── */
+  // الفلترة بقت في السيرفر: النوع والدفع والبحث بيتبعتوا مع الطلب،
+  // والسيرفر بيرجّع الصفحة + عدد النتائج المطابقة + عدادات الكروت.
   async function loadData(page = 1) {
     idSearchActive = false;
     document.getElementById('id-search-banner').classList.remove('show');
     currentPage = page;
     const status = document.getElementById('filter-status').value;
+
+    const params = new URLSearchParams();
+    const paid   = document.getElementById('filter-paid').value;
+    const gender = document.getElementById('filter-gender').value;
+    const search = document.getElementById('search').value.trim();
+    if (paid !== 'all')     params.set('paid', paid);
+    if (gender !== 'all')   params.set('gender', gender);
+    if (search)             params.set('search', search);
+    const qs = params.toString();
+
     setLoading(true);
 
     try {
-      const res = await fetch(`${BASE}/users/${status}/${page}`,{
+      const res = await fetch(`${BASE}/users/${status}/${page}${qs ? '?' + qs : ''}`,{
         method: 'GET',
         headers: {
           'Authorization': 'Bearer ' + localStorage.getItem('token')
@@ -690,36 +701,28 @@ if (!user || !['admin', 'manager'].includes(user.role)) {
 
       if(res.status==401 || res.status==403){
         window.location.href="./login.html"
+        return;
       }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      
+
       const data = await res.json();
       if (!data.success) throw new Error('API returned failure');
 
       allUsers = data.users || [];
       totalCount = data.numberOfUsers ?? allUsers.length;
 
-      // Detect page size from the actual response instead of assuming a fixed
-      // number — this is what was breaking pagination when the backend's
-      // page size didn't match the hardcoded value.
-      if (page === 1 && allUsers.length > 0) {
-        perPage = allUsers.length;
-      }
-      totalPages = perPage ? Math.max(1, Math.ceil(totalCount / perPage)) : 1;
-      // Safety net: if the math says there should be more pages but this
-      // page came back short, trust what the server actually returned.
-      if (allUsers.length < (perPage || allUsers.length) && page >= totalPages) {
-        totalPages = page;
-      }
+      // عدد الصفحات بييجي من السيرفر ومحسوب على النتائج المفلترة نفسها،
+      // مش على عدد الصفوف اللي في الصفحة الحالية.
+      totalPages = Math.max(1, data.totalPages || 1);
 
-      // update stats on first load or "all" filter
-      if (status === 'all') {
-        statsCache.all = totalCount;
-        statsCache.pending  = allUsers.filter(u => u.status === 'pending').length;
-        statsCache.approved = allUsers.filter(u => u.status === 'approved').length;
-        statsCache.rejected = allUsers.filter(u => u.status === 'rejected').length;
-        statsCache.paid     = allUsers.filter(u => u.paid === true).length;
-      }
+      // عدادات الكروت بتيجي من السيرفر، محسوبة على كل النطاق المفلتر
+      const c = data.counts || {};
+      statsCache.all      = c.all      ?? totalCount;
+      statsCache.pending  = c.pending  ?? 0;
+      statsCache.approved = c.approved ?? 0;
+      statsCache.rejected = c.rejected ?? 0;
+      statsCache.paid     = c.paid     ?? 0;
+
       updateStats();
       renderTable();
       renderPagination();
@@ -803,25 +806,14 @@ if (!user || !['admin', 'manager'].includes(user.role)) {
     document.getElementById('s-paid').textContent  = statsCache.paid;
   }
 
-  /* ── FILTER + RENDER ── */
+  /* ── RENDER (الفلترة بقت في السيرفر) ── */
   function renderTable() {
     setLoading(false);
-    const paidF   = document.getElementById('filter-paid').value;
-    const genderF = document.getElementById('filter-gender').value;
-    const search  = document.getElementById('search').value.trim().toLowerCase();
 
-    let users = allUsers.filter(u => {
-      if (paidF === 'true'  && u.paid !== true)  return false;
-      if (paidF === 'false' && u.paid !== false)  return false;
-      if (genderF !== 'all' && u.profileModel !== genderF) return false;
-      if (search) {
-        const hay = ((u.name||'') + (u.email||'')).toLowerCase();
-        if (!hay.includes(search)) return false;
-      }
-      return true;
-    });
+    // الصفحة اللي جاية من السيرفر مفلترة خلاص، فبنرسمها زي ما هي
+    const users = allUsers;
 
-    document.getElementById('header-count').textContent = `${users.length} عضو معروض`;
+    document.getElementById('header-count').textContent = `${users.length} معروض من ${totalCount} عضو`;
 
     const tbody = document.getElementById('tbody');
     tbody.innerHTML = '';
@@ -891,24 +883,14 @@ if (!user || !['admin', 'manager'].includes(user.role)) {
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.message || 'فشل التحديث');
 
-      // update local cache
       const u = allUsers.find(x => x._id === id);
-      if (u) {
-        const old = u.status;
-        u.status = status;
-        if (old !== status && !idSearchActive) {
-          if (old === 'pending')  statsCache.pending--;
-          if (old === 'approved') statsCache.approved--;
-          if (old === 'rejected') statsCache.rejected--;
-          if (status === 'pending')  statsCache.pending++;
-          if (status === 'approved') statsCache.approved++;
-          if (status === 'rejected') statsCache.rejected++;
-          updateStats();
-        }
-      }
+      if (u) u.status = status;
 
       toast(`تم ${status === 'approved' ? 'قبول' : 'رفض'} العضو بنجاح ✓`);
-      renderTable();
+      // بنعيد تحميل نفس الصفحة علشان العدادات وعدد الصفحات يتحدّثوا من
+      // السيرفر. البحث بالـ ID مالوش صفحات ولا عدادات، فبنرسم بس.
+      if (idSearchActive) renderTable();
+      else await loadData(currentPage);
     } catch (err) {
       toast('خطأ: ' + err.message, 'error');
       btn.disabled = false;
@@ -931,16 +913,11 @@ if (!user || !['admin', 'manager'].includes(user.role)) {
       if (!res.ok || !data.success) throw new Error(data.message || 'فشل التحديث');
 
       const u = allUsers.find(x => x._id === id);
-      if (u) {
-        const was = u.paid;
-        u.paid = paid;
-        if (was !== paid && !idSearchActive) {
-          statsCache.paid += paid ? 1 : -1;
-          updateStats();
-        }
-      }
+      if (u) u.paid = paid;
 
       toast(`تم تحديث حالة الدفع إلى: ${paid ? 'مدفوع ✓' : 'غير مدفوع'}`);
+      if (idSearchActive) renderTable();
+      else await loadData(currentPage);
     } catch (err) {
       checkbox.checked = !paid; // revert
       toast('خطأ: ' + err.message, 'error');
@@ -1151,10 +1128,16 @@ if (!user || !['admin', 'manager'].includes(user.role)) {
   }
 
   /* ── WIRE UP FILTERS ── */
+  // كل فلتر بيرجع للسيرفر من صفحة 1، علشان النتائج والعدادات يبقوا
+  // على كل الأعضاء مش على الصفحة الحالية.
   document.getElementById('filter-status').addEventListener('change', () => loadData(1));
-  document.getElementById('filter-paid').addEventListener('change', renderTable);
-  document.getElementById('filter-gender').addEventListener('change', renderTable);
-  document.getElementById('search').addEventListener('input', renderTable);
+  document.getElementById('filter-paid').addEventListener('change', () => loadData(1));
+  document.getElementById('filter-gender').addEventListener('change', () => loadData(1));
+  let searchTimer = null;
+  document.getElementById('search').addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => loadData(1), 400);
+  });
   document.getElementById('id-search-btn').addEventListener('click', searchById);
   document.getElementById('id-search').addEventListener('keydown', e => {
     if (e.key === 'Enter') searchById();

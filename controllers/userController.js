@@ -70,26 +70,58 @@ const getViews = asyncHandler(async (req, res) => {
 
 const showAllUsers = asyncHandler(async (req, res) => {
     const { status, page } = req.params;
-    const limit=10;
-    let users;
-    let numOfUsers = 0;
-    if(status=='all'){
-        users = await User.find({role:'user'},{'password':0,'authToken':0}).populate('profileRef')
-        .limit(limit)
-        .skip((page-1)*limit)
-        numOfUsers = await User.countDocuments({role:'user'});
-    }else{
-        users = await User.find({status,role:'user'},{'password':0,'authToken':0}).populate('profileRef')
-        .limit(limit)
-        .skip((page-1)*limit)
-        numOfUsers = await User.countDocuments({status,role:'user'});
+    const limit = 10;
+    const pageNumber = Math.max(1, parseInt(page, 10) || 1);
+    const skip = (pageNumber - 1) * limit;
+
+    // النوع والدفع والبحث بقت بتتحسب في الداتابيز على كل الأعضاء، مش في
+    // المتصفح على الصفحة الحالية. ده اللي كان بيخلي الفلتر يعرض صف واحد
+    // في صفحة 1 ورقم صفحات غلط في الفوتر.
+    const scope = buildAdminScope(req.query);
+    const match = { role: 'user', ...scope };
+    if (['pending', 'approved', 'rejected'].includes(status)) {
+        match.status = status;
     }
-    // .populate('profi')
+
+    const [facet] = await User.aggregate([
+        { $match: match },
+        // ترتيب ثابت علشان الصفحات ميتكررش فيها عضو أو يغيب عضو
+        { $sort: { createdAt: -1, _id: 1 } },
+        {
+            $facet: {
+                ids: [{ $skip: skip }, { $limit: limit }, { $project: { _id: 1 } }],
+                total: [{ $count: 'value' }]
+            }
+        }
+    ]);
+
+    const ids = (facet?.ids || []).map((row) => row._id);
+    const numberOfUsers = facet?.total?.[0]?.value || 0;
+
+    const users = ids.length
+        ? await User.find({ _id: { $in: ids } })
+            .select('-password -authToken')
+            .populate('profileRef')
+        : [];
+
+    const byId = new Map(users.map((user) => [String(user._id), user]));
+    const orderedUsers = ids.map((id) => byId.get(String(id))).filter(Boolean);
+
+    // عدادات الكروت: على نفس النطاق المفلتر (النوع/الدفع/البحث) بس من غير
+    // فلتر الحالة، لأن الكروت نفسها هي تقسيم الحالات.
+    const counts = await countAdminCards(scope);
+
     res.status(200).json({
         success: true,
-        users,
-        numberOfUsers: numOfUsers
-    }); 
+        users: hideAccountContactsInList(orderedUsers, req.user),
+        numberOfUsers,
+        total: numberOfUsers,
+        page: pageNumber,
+        limit,
+        totalPages: Math.max(1, Math.ceil(numberOfUsers / limit)),
+        hasMore: skip + orderedUsers.length < numberOfUsers,
+        counts
+    });
 });
 
 
@@ -122,6 +154,53 @@ const readFilterBoolean = (value) => {
     if (value === true || value === "true") return true;
     if (value === false || value === "false") return false;
     return null;
+};
+
+// ================= فلاتر صفحة مراجعة الأعضاء =================
+// نفس فكرة فلاتر الاستمارات: كل قيمة بتتحقق قبل ما تتحط في الاستعلام،
+// وأي قيمة مش معروفة بتتشال بدل ما تسبب خطأ.
+const buildAdminScope = (query = {}) => {
+    const scope = {};
+
+    const gender = readFilterText(query.gender);
+    if (gender === 'Male' || gender === 'Female') scope.profileModel = gender;
+
+    const paid = readFilterBoolean(query.paid);
+    if (paid !== null) scope.paid = paid;
+
+    const search = readFilterText(query.search);
+    if (search) {
+        const regex = { $regex: escapeRegex(search), $options: 'i' };
+        scope.$or = [{ name: regex }, { email: regex }];
+    }
+
+    return scope;
+};
+
+// عدادات الكروت اللي فوق الجدول. بتتحسب على كل النطاق المطابق في
+// الداتابيز، مش على الصفوف اللي في الصفحة الحالية.
+const countAdminCards = async (scope = {}) => {
+    const [cards] = await User.aggregate([
+        { $match: { role: 'user', ...scope } },
+        {
+            $group: {
+                _id: null,
+                all: { $sum: 1 },
+                pending: { $sum: { $cond: [{ $eq: ['$status', 'pending'] }, 1, 0] } },
+                approved: { $sum: { $cond: [{ $eq: ['$status', 'approved'] }, 1, 0] } },
+                rejected: { $sum: { $cond: [{ $eq: ['$status', 'rejected'] }, 1, 0] } },
+                paid: { $sum: { $cond: [{ $eq: ['$paid', true] }, 1, 0] } }
+            }
+        }
+    ]);
+
+    return {
+        all: cards?.all || 0,
+        pending: cards?.pending || 0,
+        approved: cards?.approved || 0,
+        rejected: cards?.rejected || 0,
+        paid: cards?.paid || 0
+    };
 };
 
 // تاريخ اليوم من غير جزء الوقت، علشان حدود العمر تبقى دقيقة
