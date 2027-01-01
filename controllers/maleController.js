@@ -44,10 +44,7 @@ const editMaleForm = asyncHandler(async (req, res) => {
 
     let male;
     try {
-        male = await Male.findByIdAndUpdate(req.params.id, maleData, {
-            new: true,
-            runValidators: true
-        });
+        male = await Male.findByIdAndUpdate(req.params.id, maleData, { runValidators: true });
     } catch (error) {
         throw toFormError(error);
     }
