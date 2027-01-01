@@ -1,0 +1,423 @@
+openapi: 3.1.0
+info:
+  title: Zolfa External Services API
+  version: 1.0.0
+  description: |
+    API contract for issuing short-lived external-service tokens and using
+    their permission-scoped endpoints.
+
+    Testing flow:
+    1. Set `userBearerToken` to a regular Zolfa JWT for an `admin` or `manager`.
+    2. Call `POST /token` with the permissions required by the tests.
+    3. Copy the returned token into `externalServiceBearerToken`.
+    4. Call only the operations granted by that token. `full_access` must be
+       used alone and grants every external operation.
+
+    The external API returns account contact details and profile contact/social
+    links to `read_users` (or `full_access`) tokens. Passwords and authentication
+    tokens are never returned.
+servers:
+  - url: https://zolfa.vercel.app/api/v1/external-services
+    description: Production
+  - url: http://localhost:3000/api/v1/external-services
+    description: Local development
+tags:
+  - name: Token
+  - name: Users
+  - name: Recommendations
+paths:
+  /token:
+    post:
+      tags: [Token]
+      operationId: generateExternalServiceToken
+      summary: Generate an external-service token
+      description: |
+        Requires a regular user JWT belonging to an `admin` or `manager`.
+        The request body is validated server-side. Choose one or more
+        individual permissions, or `full_access` by itself.
+      security:
+        - userBearerToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRequest'
+            examples:
+              limitedAccess:
+                summary: Read users and add users
+                value:
+                  expiresInMinutes: 30
+                  permissions: [add_user, read_users]
+              fullAccess:
+                summary: Full access must not be combined with other permissions
+                value:
+                  expiresInMinutes: 10
+                  permissions: [full_access]
+      responses:
+        '200':
+          description: Token generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /users:
+    post:
+      tags: [Users]
+      operationId: createUser
+      summary: Create a user
+      description: Requires `add_user` or `full_access`.
+      security:
+        - externalServiceBearerToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+            example:
+              name: API Test User
+              email: api-test@example.com
+              phone: '01012345678'
+              password: ReplaceWithATestPassword123
+              age: 25
+      responses:
+        '201':
+          description: User created. The response does not include the user's password.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /users/{status}/{page}:
+    get:
+      tags: [Users]
+      operationId: listUsers
+      summary: List users with populated profiles
+      description: |
+        Requires `read_users` or `full_access`. Each user includes a populated
+        `profileRef`. Account contact information and profile contact/social
+        fields are included. Passwords and authentication tokens are excluded.
+        The page size is 10 users.
+      security:
+        - externalServiceBearerToken: []
+      parameters:
+        - name: status
+          in: path
+          required: true
+          description: Use `all` to include every status.
+          schema:
+            type: string
+            enum: [all, pending, approved, rejected]
+        - name: page
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+      responses:
+        '200':
+          description: User page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /users/{id}:
+    get:
+      tags: [Users]
+      operationId: getUser
+      summary: Get a user and populated profile
+      description: |
+        Requires `read_users` or `full_access`. Returns account contact
+        information and profile contact/social fields, but never a password
+        or authentication token.
+      security:
+        - externalServiceBearerToken: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: MongoDB user ID
+          schema:
+            type: string
+      responses:
+        '200':
+          description: User and populated profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /recommendations/{userId}:
+    get:
+      tags: [Recommendations]
+      operationId: getUserRecommendations
+      summary: Get a user's stored recommendations
+      description: Requires `recommend_users` or `full_access`.
+      security:
+        - externalServiceBearerToken: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          description: MongoDB user ID
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Recommendations with populated profile references
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecommendationsResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    userBearerToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Regular Zolfa JWT for an admin or manager; used only to issue external tokens.
+    externalServiceBearerToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Short-lived external_service JWT returned by POST /token.
+  schemas:
+    TokenRequest:
+      type: object
+      additionalProperties: false
+      required: [expiresInMinutes, permissions]
+      properties:
+        expiresInMinutes:
+          type: integer
+          minimum: 1
+          maximum: 30
+        permissions:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            enum: [add_user, read_users, recommend_users, full_access]
+          description: |
+            `full_access` must be the only permission in the array. Do not
+            include permissions in API headers or operation request bodies;
+            permissions are read from the signed JWT.
+      examples:
+        - expiresInMinutes: 30
+          permissions: [add_user, read_users]
+    TokenResponse:
+      type: object
+      required: [success, token, expiresAt, expiresInMinutes, permissions]
+      properties:
+        success:
+          const: true
+        token:
+          type: string
+          description: Signed external_service JWT. Keep it secret.
+        expiresAt:
+          type: string
+          format: date-time
+        expiresInMinutes:
+          type: integer
+        permissions:
+          type: array
+          items:
+            type: string
+            enum: [add_user, read_users, recommend_users, full_access]
+    CreateUserRequest:
+      type: object
+      required: [name, password]
+      properties:
+        name:
+          type: string
+          minLength: 3
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+          description: Optional; when supplied, must be a valid Egyptian mobile number.
+          pattern: '^01[0-9]{9}$'
+        password:
+          type: string
+          format: password
+          minLength: 8
+        age:
+          type: integer
+          minimum: 18
+          maximum: 100
+    MessageResponse:
+      type: object
+      required: [success, message]
+      properties:
+        success:
+          const: true
+        message:
+          type: string
+    User:
+      type: object
+      description: |
+        User account with populated profileRef. Password and authToken are
+        never included. Contact fields are available only via read_users.
+      properties:
+        _id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        role:
+          type: string
+          enum: [user, manager, admin]
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        profileModel:
+          type: string
+          enum: [Male, Female, Manager, Admin]
+        profileRef:
+          oneOf:
+            - $ref: '#/components/schemas/Profile'
+            - type: 'null'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      additionalProperties: true
+    Profile:
+      type: object
+      description: Populated Male or Female profile; includes contactInfo for read_users.
+      properties:
+        _id:
+          type: string
+        basicInfo:
+          type: object
+          additionalProperties: true
+        contactInfo:
+          $ref: '#/components/schemas/ProfileContactInfo'
+      additionalProperties: true
+    ProfileContactInfo:
+      type: object
+      properties:
+        whatsapp:
+          type: string
+        telegram:
+          type: string
+        facebook:
+          type: string
+        about:
+          type: string
+        additionalNotes:
+          type: string
+      additionalProperties: true
+    UserListResponse:
+      type: object
+      required: [success, users, numberOfUsers]
+      properties:
+        success:
+          const: true
+        users:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+        numberOfUsers:
+          type: integer
+    UserResponse:
+      type: object
+      required: [success, user, message]
+      properties:
+        success:
+          const: true
+        user:
+          $ref: '#/components/schemas/User'
+        message:
+          type: string
+    Recommendation:
+      type: object
+      properties:
+        person:
+          $ref: '#/components/schemas/Profile'
+        matchedAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [pending, accepted, rejected]
+      additionalProperties: true
+    RecommendationsResponse:
+      type: object
+      required: [success, recommendations]
+      properties:
+        success:
+          const: true
+        recommendations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Recommendation'
+    ErrorResponse:
+      type: object
+      required: [success, message]
+      properties:
+        success:
+          const: false
+        message:
+          type: string
+  responses:
+    BadRequest:
+      description: Invalid request body, permission combination, or user data.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: Missing, invalid, malformed, or expired bearer token.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Forbidden:
+      description: User cannot issue tokens, or external token lacks the required permission.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: User ID does not exist.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'

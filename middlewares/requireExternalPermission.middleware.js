@@ -20,6 +20,9 @@ const requireExternalPermission = (requiredPermission) => {
                 permissions.includes('full_access') ||
                 permissions.includes(requiredPermission)
             ) {
+                if (requiredPermission === 'read_users') {
+                    res.locals.includeExternalProfileContacts = true;
+                }
                 return next();
             }
 

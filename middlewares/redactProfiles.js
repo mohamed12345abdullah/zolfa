@@ -12,7 +12,9 @@ const redactProfiles = (req, res, next) => {
     // الرد مش وقت تسجيل الميدلوير. res.locals.profileViewer بتتحط في
     // تسجيل الدخول لأن الرد ده بيخص المستخدم نفسه (وقتها req.user لسه فاضي)
     const viewer = req.user || res.locals.profileViewer || null;
-    return originalJson(redactPayload(body, viewer));
+    return originalJson(redactPayload(body, viewer, {
+      includeContactInfo: res.locals.includeExternalProfileContacts === true
+    }));
   };
 
   next();

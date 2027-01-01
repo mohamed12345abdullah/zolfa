@@ -28,7 +28,7 @@ const getUsers = asyncHandler(async (req, res) => {
 
     const [users, numberOfUsers] = await Promise.all([
         User.find(filter)
-            .select('-password -authToken -email -phone')
+            .select('-password -authToken')
             .populate('profileRef')
             .limit(limit)
             .skip((currentPage - 1) * limit),
@@ -39,6 +39,22 @@ const getUsers = asyncHandler(async (req, res) => {
         success: true,
         users,
         numberOfUsers
+    });
+});
+
+const getUser = asyncHandler(async (req, res) => {
+    const user = await User.findById(req.params.id)
+        .select('-password -authToken')
+        .populate('profileRef');
+
+    if (!user) {
+        throw new AppError('user not found', 404);
+    }
+
+    res.status(200).json({
+        success: true,
+        user,
+        message: 'user found successfully'
     });
 });
 
@@ -69,4 +85,4 @@ const getRecommendations = asyncHandler(async (req, res) => {
     });
 });
 
-module.exports = { generateToken, getUsers, getRecommendations };
+module.exports = { generateToken, getUsers, getUser, getRecommendations };

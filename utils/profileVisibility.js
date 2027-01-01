@@ -74,40 +74,40 @@ const toPlainValue = (value) => {
   return value;
 };
 
-const walk = (value, viewer, seen) => {
+const walk = (value, viewer, seen, includeContactInfo) => {
   if (value === null || typeof value !== "object") return value;
   if (value instanceof Date || Buffer.isBuffer(value)) return value;
   // ObjectId وأي نوع BSON تاني: بنسيبهم زي ما هم، JSON.stringify بيتصرف معاهم
   if (value._bsontype) return value;
 
   if (Array.isArray(value)) {
-    return value.map((item) => walk(item, viewer, seen));
+    return value.map((item) => walk(item, viewer, seen, includeContactInfo));
   }
 
   const plain = toPlainValue(value);
   if (plain !== value) {
-    return walk(plain, viewer, seen);
+    return walk(plain, viewer, seen, includeContactInfo);
   }
 
   if (seen.has(plain)) return plain;
   seen.add(plain);
 
-  const source = isFormObject(plain) && !ownsForm(viewer, plain)
+  const source = isFormObject(plain) && !includeContactInfo && !ownsForm(viewer, plain)
     ? stripSensitiveFields(plain)
     : plain;
 
   const result = {};
   Object.entries(source).forEach(([key, child]) => {
-    result[key] = walk(child, viewer, seen);
+    result[key] = walk(child, viewer, seen, includeContactInfo);
   });
   return result;
 };
 
 // بتاخد جسم الرد زي ما هو، وبترجّع نسخة آمنة حسب اللي بيشوف
-const redactPayload = (payload, viewer) => {
+const redactPayload = (payload, viewer, { includeContactInfo = false } = {}) => {
   if (isPrivileged(viewer)) return payload;
   if (payload === null || typeof payload !== "object") return payload;
-  return walk(payload, viewer, new WeakSet());
+  return walk(payload, viewer, new WeakSet(), includeContactInfo);
 };
 
 module.exports = {

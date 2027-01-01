@@ -3,7 +3,6 @@ const { auth } = require('../middlewares/jwt');
 const checkRole = require('../middlewares/checkRole');
 const { authLimiter } = require('../middlewares/rateLimit');
 const authController = require('../controllers/authController');
-const userController = require('../controllers/userController');
 const externalServicesController = require('../controllers/externalServices.controller');
 const requireExternalPermission = require('../middlewares/requireExternalPermission.middleware');
 
@@ -30,7 +29,7 @@ router.get(
 router.get(
     '/users/:id',
     requireExternalPermission('read_users'),
-    userController.getUserById
+    externalServicesController.getUser
 );
 router.get(
     '/recommendations/:userId',
