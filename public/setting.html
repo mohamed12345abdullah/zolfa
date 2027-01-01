@@ -595,7 +595,9 @@
     const publicToggle = document.getElementById("publicToggle");
     const publicState = document.getElementById("publicState");
     let currentUser = null;
+    let formOptions = null;
     let isSaving = false;
+    const allowedSelectValues = new WeakMap();
 
     function getAuthToken() {
       let savedUser = null;
@@ -621,7 +623,7 @@
       publicState.textContent = publicToggle.checked ? "مخفية" : "ظاهرة";
     }
 
-    async function apiRequest(method, body) {
+    async function apiRequest(method, body, url = API_URL) {
       const token = getAuthToken();
       const headers = { Authorization: "Bearer " + token };
       const options = { method, headers };
@@ -630,7 +632,7 @@
         options.body = JSON.stringify(body);
       }
 
-      const response = await fetch(API_URL, options);
+      const response = await fetch(url, options);
       let data;
       try {
         data = await response.json();
@@ -667,6 +669,10 @@
     }
 
     function optionsFor(path, model) {
+      if (path === "basicInfo.nationality") {
+        return model === "Male" ? formOptions?.maleNationalities : formOptions?.femaleNationalities;
+      }
+      if (path === "residence.city") return formOptions?.cities;
       if (path === "maritalInfo.maritalStatus") {
         return model === "Female"
           ? ["عذراء", "أعزب سبق لها عقد أو كتب كتاب", "مطلقة", "أرملة"]
@@ -746,12 +752,21 @@
 
     function createSelect(path, values, currentValue, model, numeric) {
       const control = document.createElement("select");
+      const useOnlyProvidedOptions =
+        path === "basicInfo.nationality" || path === "residence.city";
+      const allowedValues = new Set(values);
       const placeholder = document.createElement("option");
       placeholder.value = "";
       placeholder.textContent = model === "Female" ? "— اختاري —" : "— اختر —";
       control.appendChild(placeholder);
 
-      if (currentValue != null && !values.includes(String(currentValue))) {
+      if (useOnlyProvidedOptions && currentValue != null && !allowedValues.has(String(currentValue))) {
+        const savedValue = document.createElement("option");
+        savedValue.value = String(currentValue);
+        savedValue.textContent = String(currentValue);
+        control.appendChild(savedValue);
+      }
+      if (!useOnlyProvidedOptions && currentValue != null && !values.includes(String(currentValue))) {
         values = [String(currentValue), ...values];
       }
       values.forEach(value => {
@@ -761,6 +776,11 @@
         control.appendChild(option);
       });
       control.value = currentValue == null ? "" : String(currentValue);
+      if (path === "basicInfo.nationality") control.required = true;
+      if (useOnlyProvidedOptions) {
+        if (path === "residence.city") allowedValues.add("");
+        allowedSelectValues.set(control, allowedValues);
+      }
       if (numeric) control.dataset.valueType = "number";
       control.dataset.profilePath = path;
       control.name = path;
@@ -1044,7 +1064,16 @@
       profileForm.hidden = true;
       notice.classList.remove("visible");
       try {
-        const data = await apiRequest("GET");
+        const [data, options] = await Promise.all([
+          apiRequest("GET"),
+          apiRequest("GET", undefined, "../api/form-options")
+        ]);
+        if (!Array.isArray(options.maleNationalities) ||
+            !Array.isArray(options.femaleNationalities) ||
+            !Array.isArray(options.cities)) {
+          throw new Error("تعذر تحميل خيارات الجنسية والمدينة");
+        }
+        formOptions = options;
         currentUser = data.user;
         renderProfile(currentUser);
       } catch (error) {
@@ -1083,6 +1112,18 @@
         }
       });
       const controls = Array.from(profileForm.querySelectorAll("[data-profile-path]"));
+      const invalidSelect = controls.find(control => {
+        const allowedValues = allowedSelectValues.get(control);
+        return allowedValues && !allowedValues.has(control.value);
+      });
+      if (invalidSelect) {
+        const message = invalidSelect.dataset.profilePath === "basicInfo.nationality"
+          ? "اختار الجنسية من القائمة"
+          : "اختار المدينة من القائمة";
+        showNotice(message, true);
+        invalidSelect.focus();
+        return;
+      }
       const handledPaths = new Set();
       controls.forEach(control => {
         const path = control.dataset.profilePath;

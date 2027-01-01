@@ -36,12 +36,19 @@
         });
     };
 
-    const populateProfileFields = async () => {
+    const populateProfileFields = async (profileModel) => {
         const options = await load();
+        const nationalities = profileModel === 'Male'
+            ? options.maleNationalities
+            : options.femaleNationalities;
+        if (!Array.isArray(nationalities)) {
+            throw new Error('تعذر تحميل قائمة الجنسية المناسبة');
+        }
+
         fillSelect(
             document.getElementById('nationality'),
-            options.nationalities,
-            '— اختاري الجنسية —'
+            nationalities,
+            profileModel === 'Male' ? '— اختر الجنسية —' : '— اختاري الجنسية —'
         );
         fillSelect(
             document.getElementById('city'),

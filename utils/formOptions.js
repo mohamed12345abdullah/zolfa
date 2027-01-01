@@ -1,4 +1,4 @@
-const NATIONALITIES = Object.freeze([
+const NATIONALITIES_FEMALE = Object.freeze([
     'مصرية',
     'سورية',
     'سعودية',
@@ -20,6 +20,31 @@ const NATIONALITIES = Object.freeze([
     'تركية',
     'أخرى'
 ]);
+
+const NATIONALITIES_MALE = Object.freeze([
+    'مصري',
+    'سوري',
+    'سعودي',
+    'فلسطيني',
+    'أردني',
+    'عراقي',
+    'يمني',
+    'سوداني',
+    'ليبي',
+    'تونسي',
+    'جزائري',
+    'مغربي',
+    'لبناني',
+    'إماراتي',
+    'كويتي',
+    'قطري',
+    'بحريني',
+    'عماني',
+    'تركي',
+    'أخرى'
+]);
+
+const NATIONALITIES = NATIONALITIES_FEMALE;
 
 const CITIES = Object.freeze([
     'القاهرة',
@@ -62,4 +87,10 @@ const FEMALE_HIJAB_OPTIONS = Object.freeze([
     'محجبة'
 ]);
 
-module.exports = { NATIONALITIES, CITIES, FEMALE_HIJAB_OPTIONS };
+module.exports = {
+    NATIONALITIES,
+    NATIONALITIES_FEMALE,
+    NATIONALITIES_MALE,
+    CITIES,
+    FEMALE_HIJAB_OPTIONS
+};

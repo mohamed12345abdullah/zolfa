@@ -1,0 +1,527 @@
+{
+  "generatedAt": "2027-01-01T12:51:49.281Z",
+  "mode": "dry-run",
+  "source": "database",
+  "totals": {
+    "profiles": 39,
+    "profilesToChange": 33,
+    "usersWithoutProfile": 15,
+    "orphanProfiles": 0,
+    "underage": 1,
+    "futureBirthDates": 1,
+    "toReject": 2,
+    "missingBirthDate": 0,
+    "validationProblems": 2
+  },
+  "fields": [
+    {
+      "model": "Female",
+      "path": "basicInfo.nationality",
+      "changes": [
+        {
+          "from": "مصريه",
+          "to": "مصرية",
+          "count": 7,
+          "review": false,
+          "how": "تهجئة"
+        },
+        {
+          "from": "مصرية ",
+          "to": "مصرية",
+          "count": 7,
+          "review": false,
+          "how": "مسافات زيادة"
+        },
+        {
+          "from": "مصر ",
+          "to": "مصرية",
+          "count": 1,
+          "review": false,
+          "how": "تهجئة"
+        },
+        {
+          "from": "مصريه ",
+          "to": "مصرية",
+          "count": 2,
+          "review": false,
+          "how": "تهجئة"
+        }
+      ],
+      "unmapped": []
+    },
+    {
+      "model": "Female",
+      "path": "residence.city",
+      "changes": [
+        {
+          "from": "اسيوط",
+          "to": "أسيوط",
+          "count": 10,
+          "review": false,
+          "how": "تهجئة"
+        },
+        {
+          "from": "القاهرة ",
+          "to": "القاهرة",
+          "count": 1,
+          "review": false,
+          "how": "مسافات زيادة"
+        },
+        {
+          "from": "الجيزه",
+          "to": "الجيزة",
+          "count": 1,
+          "review": false,
+          "how": "تهجئة"
+        },
+        {
+          "from": "اسيوط ",
+          "to": "أسيوط",
+          "count": 6,
+          "review": false,
+          "how": "تهجئة"
+        },
+        {
+          "from": "أسوان ",
+          "to": "أسوان",
+          "count": 1,
+          "review": false,
+          "how": "مسافات زيادة"
+        },
+        {
+          "from": "محافظه أسيوط/ مركز منفلوط",
+          "to": "أسيوط",
+          "count": 1,
+          "review": true,
+          "how": "جزء من النص"
+        },
+        {
+          "from": "أسيوط ابنوب",
+          "to": "أسيوط",
+          "count": 1,
+          "review": true,
+          "how": "جزء من النص"
+        },
+        {
+          "from": "أسيوط المحافظة",
+          "to": "أسيوط",
+          "count": 1,
+          "review": true,
+          "how": "جزء من النص"
+        },
+        {
+          "from": "المنيا مركز بنى مزار ",
+          "to": "المنيا",
+          "count": 1,
+          "review": true,
+          "how": "جزء من النص"
+        },
+        {
+          "from": "أسيوط ",
+          "to": "أسيوط",
+          "count": 2,
+          "review": false,
+          "how": "مسافات زيادة"
+        },
+        {
+          "from": "الدقهلية ",
+          "to": "المنصورة",
+          "count": 1,
+          "review": true,
+          "how": "اجتهاد"
+        },
+        {
+          "from": "المنيا، بني مزار ",
+          "to": "المنيا",
+          "count": 1,
+          "review": true,
+          "how": "جزء من النص"
+        }
+      ],
+      "unmapped": []
+    },
+    {
+      "model": "Male",
+      "path": "basicInfo.nationality",
+      "changes": [
+        {
+          "from": "مصوي",
+          "to": "مصري",
+          "count": 1,
+          "review": false,
+          "how": "تهجئة"
+        },
+        {
+          "from": "مصرى ",
+          "to": "مصري",
+          "count": 1,
+          "review": false,
+          "how": "تهجئة"
+        }
+      ],
+      "unmapped": []
+    },
+    {
+      "model": "Male",
+      "path": "residence.city",
+      "changes": [
+        {
+          "from": "أسيوط ",
+          "to": "أسيوط",
+          "count": 1,
+          "review": false,
+          "how": "مسافات زيادة"
+        },
+        {
+          "from": "اسيوط ",
+          "to": "أسيوط",
+          "count": 1,
+          "review": false,
+          "how": "تهجئة"
+        },
+        {
+          "from": "كفر الشيخ ",
+          "to": "كفر الشيخ",
+          "count": 1,
+          "review": false,
+          "how": "مسافات زيادة"
+        },
+        {
+          "from": "اسيوط نفسها ",
+          "to": "أسيوط",
+          "count": 1,
+          "review": true,
+          "how": "جزء من النص"
+        }
+      ],
+      "unmapped": []
+    }
+  ],
+  "patches": [
+    {
+      "model": "Female",
+      "profileId": "6ae23d35e0ffa34aaa381015",
+      "set": {
+        "basicInfo.nationality": "مصرية",
+        "residence.city": "أسيوط"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6ae7328a23eac24b3010daa9",
+      "set": {
+        "basicInfo.nationality": "مصرية",
+        "residence.city": "أسيوط"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6ae99a16e747cf71dc24dc28",
+      "set": {
+        "basicInfo.nationality": "مصرية",
+        "residence.city": "القاهرة"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6ae9e88ff23a9a7e5d45599b",
+      "set": {
+        "basicInfo.nationality": "مصرية",
+        "residence.city": "الجيزة"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6ae9ef96f04d9d21db1af30b",
+      "set": {
+        "basicInfo.nationality": "مصرية",
+        "residence.city": "أسيوط"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6aea04de19802fd833b3ce4d",
+      "set": {
+        "residence.city": "أسوان"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6aea22801d61264c1f2dcade",
+      "set": {
+        "residence.city": "أسيوط"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6aea34436c654bbc43e5c199",
+      "set": {
+        "basicInfo.nationality": "مصرية",
+        "residence.city": "أسيوط"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6aea45304635feeb2c8809b3",
+      "set": {
+        "residence.city": "أسيوط"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6aea62298a6a830fdbe88c0d",
+      "set": {
+        "residence.city": "أسيوط"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6aea69e836724197e41ef8bf",
+      "set": {
+        "residence.city": "أسيوط"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6aeaadcd29f2661d539cc846",
+      "set": {
+        "basicInfo.nationality": "مصرية",
+        "residence.city": "أسيوط"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6aeb81a8a36907d296611ede",
+      "set": {
+        "basicInfo.nationality": "مصرية",
+        "residence.city": "المنيا"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6aeb907e4c7b8d8e16d74a05",
+      "set": {
+        "residence.city": "أسيوط"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6aebda0de12dbdc1a8a817fb",
+      "set": {
+        "basicInfo.nationality": "مصرية"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6aec664276c2caee31a37e96",
+      "set": {
+        "basicInfo.nationality": "مصرية",
+        "residence.city": "أسيوط"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6aec66dbf9ad6a70fb90d832",
+      "set": {
+        "basicInfo.nationality": "مصرية",
+        "residence.city": "أسيوط"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6aec87b3b8d1fc56d74467bd",
+      "set": {
+        "basicInfo.nationality": "مصرية",
+        "residence.city": "المنصورة"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6aecf168710b02cf996545d2",
+      "set": {
+        "residence.city": "أسيوط"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6aed65bb2b599db87a47dc13",
+      "set": {
+        "basicInfo.nationality": "مصرية",
+        "residence.city": "أسيوط"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6aeba62bf9edc06973a255cf",
+      "set": {
+        "residence.city": "أسيوط"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6aec91ac92c1c43329bb47b7",
+      "set": {
+        "basicInfo.nationality": "مصرية",
+        "residence.city": "المنيا"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6aeddd408defda231e591796",
+      "set": {
+        "basicInfo.nationality": "مصرية",
+        "residence.city": "أسيوط"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6aee0ece524c897c234c7891",
+      "set": {
+        "residence.city": "أسيوط"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6aee2588f16500d588ffdcf0",
+      "set": {
+        "residence.city": "أسيوط"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6aee56c94e08af302826eb62",
+      "set": {
+        "basicInfo.nationality": "مصرية",
+        "residence.city": "أسيوط"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6aee6a5c65e68d128fa6418a",
+      "set": {
+        "basicInfo.nationality": "مصرية",
+        "residence.city": "أسيوط"
+      },
+      "unset": []
+    },
+    {
+      "model": "Female",
+      "profileId": "6aeea8f0f624a5389d9974ea",
+      "set": {
+        "residence.city": "أسيوط"
+      },
+      "unset": []
+    },
+    {
+      "model": "Male",
+      "profileId": "6ae91e6bed914faf9a124728",
+      "set": {
+        "basicInfo.nationality": "مصري",
+        "residence.city": "أسيوط"
+      },
+      "unset": []
+    },
+    {
+      "model": "Male",
+      "profileId": "6ae9ca0b52a7bfcdd0843d37",
+      "set": {
+        "residence.city": "أسيوط"
+      },
+      "unset": []
+    },
+    {
+      "model": "Male",
+      "profileId": "6ae9cc122f6d2db46d1509a1",
+      "set": {
+        "residence.city": "كفر الشيخ"
+      },
+      "unset": []
+    },
+    {
+      "model": "Male",
+      "profileId": "6aed056be35ffcac3fd6e457",
+      "set": {
+        "residence.city": "أسيوط"
+      },
+      "unset": []
+    },
+    {
+      "model": "Male",
+      "profileId": "6aedebe1d0c4b53a1d68f385",
+      "set": {
+        "basicInfo.nationality": "مصري"
+      },
+      "unset": []
+    }
+  ],
+  "underage": [
+    {
+      "model": "Male",
+      "profileId": "6aedebe1d0c4b53a1d68f385",
+      "profileName": "abdullah mohamed",
+      "birthDate": "2026-11-05",
+      "age": 0,
+      "userId": "6aed9d2250031d69ca78d978",
+      "userName": "abdullah mohamed",
+      "status": "approved",
+      "willReject": true
+    }
+  ],
+  "futureBirthDates": [
+    {
+      "model": "Female",
+      "profileId": "6aee6a5c65e68d128fa6418a",
+      "profileName": "فاطمه عبدالله",
+      "birthDate": "Sat Jul 09 19887 03:00:00 GMT+0300 (Eastern European Standard Time)",
+      "userId": "6aee57354e08af302826eb72",
+      "userName": "fatma fahem",
+      "status": "approved",
+      "willReject": true
+    }
+  ],
+  "missingBirthDate": [],
+  "validationProblems": [
+    {
+      "model": "Female",
+      "profileId": "6aee6a5c65e68d128fa6418a",
+      "profileName": "فاطمه عبدالله",
+      "errors": [
+        "basicInfo.birthDate: تاريخ الميلاد لا يمكن أن يكون في المستقبل"
+      ]
+    },
+    {
+      "model": "Male",
+      "profileId": "6aedebe1d0c4b53a1d68f385",
+      "profileName": "abdullah mohamed",
+      "errors": [
+        "basicInfo.birthDate: لازم يكون السن 18 سنة على الأقل"
+      ]
+    }
+  ]
+}

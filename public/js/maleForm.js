@@ -630,7 +630,7 @@ form.addEventListener("submit", async function (event) {
 
 const initializeForm = async () => {
     try {
-        await window.ZolfaFormOptions.populateProfileFields();
+        await window.ZolfaFormOptions.populateProfileFields('Male');
     } catch (error) {
         console.error('Could not load form options:', error);
         document.getElementById('nationality').disabled = true;

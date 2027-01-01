@@ -1804,7 +1804,7 @@ let femaleHijabOptions = FEMALE_HIJAB_FALLBACK_OPTIONS;
 if (ensureAuthenticated()) {
   renderUserId();
   buildFilters();
-  loadFemaleHijabOptions();
+  loadProfileFilterOptions();
   loadPage(1);
   loadRequests();
 }
@@ -1994,24 +1994,61 @@ function buildFilters() {
     + (viewingGender === 'male' ? maleExtra : femaleExtra);
 }
 
-async function loadFemaleHijabOptions() {
+const replaceFilterOptions = (select, values, selectedValue = select?.value || '') => {
+  if (!select) return;
+
+  select.replaceChildren();
+  const allOption = document.createElement('option');
+  allOption.value = '';
+  allOption.textContent = 'الكل';
+  select.appendChild(allOption);
+
+  values.forEach(value => {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = value;
+    select.appendChild(option);
+  });
+  select.value = values.includes(selectedValue) ? selectedValue : '';
+};
+
+async function loadProfileFilterOptions() {
   try {
     const options = await apiFetch('/api/form-options');
-    if (!Array.isArray(options?.femaleHijab) || !options.femaleHijab.every(value => typeof value === 'string')) {
-      throw new Error('Invalid female hijab options response');
+    const optionLists = [
+      options?.maleNationalities,
+      options?.femaleNationalities,
+      options?.cities,
+      options?.femaleHijab
+    ];
+    if (optionLists.some(values =>
+      !Array.isArray(values) || !values.every(value => typeof value === 'string')
+    )) {
+      throw new Error('Invalid profile filter options response');
+    }
+
+    const nationalities = viewingGender === 'male'
+      ? options.maleNationalities
+      : options.femaleNationalities;
+    replaceFilterOptions(document.getElementById('fNat'), nationalities);
+
+    const cityFilter = document.getElementById('fCity');
+    if (cityFilter && cityFilter.tagName !== 'SELECT') {
+      const selectedCity = cityFilter.value.trim();
+      const citySelect = document.createElement('select');
+      citySelect.id = 'fCity';
+      citySelect.addEventListener('change', applyFilters);
+      cityFilter.replaceWith(citySelect);
+      replaceFilterOptions(citySelect, options.cities, selectedCity);
+    } else {
+      replaceFilterOptions(cityFilter, options.cities);
     }
 
     femaleHijabOptions = options.femaleHijab;
-    const select = document.getElementById('fHijab');
-    if (!select) return;
-
-    const selectedValue = select.value;
-    select.innerHTML = `<option value="">الكل</option>${femaleHijabOptions
-      .map(option => `<option value="${esc(option)}">${esc(option)}</option>`)
-      .join('')}`;
-    select.value = selectedValue;
+    replaceFilterOptions(document.getElementById('fHijab'), femaleHijabOptions);
+    applyFilters();
   } catch (error) {
-    console.error('Failed to load female hijab filter options:', error);
+    console.error('Failed to load profile filter options:', error);
   }
 }
 
