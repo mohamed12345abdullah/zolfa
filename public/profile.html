@@ -1913,11 +1913,28 @@ function buildFilters() {
       <label>الجنسية</label>
       <select id="fNat" onchange="applyFilters()">
         <option value="">الكل</option>
-        <option>مصرية</option><option>مصرى</option>
-        <option>سعودية</option><option>إماراتية</option>
-        <option>أردنية</option><option>سورية</option>
-        <option>كويتية</option><option>لبنانية</option>
-      </select>
+        ${viewingGender === 'male'
+          ? `<option>مصري</option><option>سوري</option>
+             <option>سعودي</option><option>فلسطيني</option>
+             <option>أردني</option><option>عراقي</option>
+             <option>يمني</option><option>سوداني</option>
+             <option>ليبي</option><option>تونسي</option>
+             <option>جزائري</option><option>مغربي</option>
+             <option>لبناني</option><option>إماراتي</option>
+             <option>كويتي</option><option>قطري</option>
+             <option>بحريني</option><option>عماني</option>
+             <option>تركي</option><option>أخرى</option>`
+          : `<option>مصرية</option><option>سورية</option>
+             <option>سعودية</option><option>فلسطينية</option>
+             <option>أردنية</option><option>عراقية</option>
+             <option>يمنية</option><option>سودانية</option>
+             <option>ليبية</option><option>تونسية</option>
+             <option>جزائرية</option><option>مغربية</option>
+             <option>لبنانية</option><option>إماراتية</option>
+             <option>كويتية</option><option>قطرية</option>
+             <option>بحرينية</option><option>عمانية</option>
+             <option>تركية</option><option>أخرى</option>`}
+
     </div>
     <div class="fg">
       <label>المؤهل الدراسي</label>
@@ -1930,7 +1947,23 @@ function buildFilters() {
     </div>
     <div class="fg">
       <label>المحافظة / المدينة</label>
-      <input type="text" id="fCity" placeholder="مثال: القاهرة..." oninput="applyFilters()">
+      <select id="fCity" onchange="applyFilters()">
+        <option value="">الكل</option>
+        <option>القاهرة</option><option>الجيزة</option>
+        <option>الإسكندرية</option><option>بنها</option>
+        <option>بورسعيد</option><option>السويس</option>
+        <option>دمياط</option><option>المنصورة</option>
+        <option>الزقازيق</option><option>طنطا</option>
+        <option>شبين الكوم</option><option>كفر الشيخ</option>
+        <option>دمنهور</option><option>الإسماعيلية</option>
+        <option>بني سويف</option><option>الفيوم</option>
+        <option>المنيا</option><option>أسيوط</option>
+        <option>سوهاج</option><option>قنا</option>
+        <option>الأقصر</option><option>أسوان</option>
+        <option>الغردقة</option><option>الخارجة</option>
+        <option>مرسى مطروح</option><option>العريش</option>
+        <option>الطور</option><option>أخرى</option>
+      </select>
     </div>
     <div class="fg">
       <label>الحالة الاجتماعية</label>
@@ -2012,7 +2045,83 @@ const replaceFilterOptions = (select, values, selectedValue = select?.value || '
   select.value = values.includes(selectedValue) ? selectedValue : '';
 };
 
+/* ═══════════════════════════════════════
+   تطبيع قيم الفلتر
+   القيم اللي بتيجي من الرابط أو من الداتا القديمة ممكن تكون بتهجئة مختلفة
+   (مصرى / مصريه / مصرية، اسيوط / أسيوط)، فبنطابقها على القايمة المسموحة
+   قبل ما نحطها في الـ select. لو مفيش مطابقة واحدة مؤكدة، القيمة بتتشال.
+═══════════════════════════════════════ */
+const normalizeFilterValue = (value) => String(value || '')
+  .trim()
+  .replace(/[\u064B-\u0652\u0640]/g, '')   // تشكيل وتطويل
+  .replace(/[أإآٱ]/g, 'ا')                 // همزات الألف
+  .replace(/ى/g, 'ي')                      // ألف لينة
+  .replace(/\s+/g, ' ')
+  .replace(/(ة|ه)$/, '')                   // مصرية ← مصر
+  .replace(/ي$/, '');                      // مصرى ← مصر
+
+const matchFilterValue = (rawValue, values) => {
+  const raw = String(rawValue || '').trim();
+  if (!raw) return '';
+  if (values.includes(raw)) return raw;
+
+  const key = normalizeFilterValue(raw);
+  const matches = values.filter(value => normalizeFilterValue(value) === key);
+  return matches.length === 1 ? matches[0] : '';
+};
+
+/* باراميترات الرابط اللي بنقبلها، وكل واحد بيروح لأنهي فلتر */
+const FILTER_QUERY_MAP = {
+  ageMin: 'fAgeMin', ageMax: 'fAgeMax', nationality: 'fNat', education: 'fEdu',
+  city: 'fCity', maritalStatus: 'fMarital', expatriate: 'fExpat', quran: 'fQuran',
+  bearded: 'fBearded', smoker: 'fSmoker', hijab: 'fHijab', working: 'fWorking'
+};
+
+/* بيقرا اللينك (profile.html?nationality=مصرى) ويحط القيم في الفلاتر.
+   القيمة اللي مش موجودة في قايمة النوع اللي بنتصفحه بتتشال من الرابط. */
+function applyFiltersFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  let changed = false;
+
+  Object.entries(FILTER_QUERY_MAP).forEach(([key, id]) => {
+    if (!params.has(key)) return;
+
+    const element = document.getElementById(id);
+    if (!element) return;
+
+    const raw = (params.get(key) || '').trim();
+    if (!raw) { params.delete(key); changed = true; return; }
+
+    if (element.tagName === 'SELECT') {
+      const values = Array.from(element.options).map(option => option.value).filter(Boolean);
+      const match = matchFilterValue(raw, values);
+      if (match) element.value = match;
+      else { params.delete(key); changed = true; }
+      return;
+    }
+
+    // خانات الأرقام (العمر / القرآن): أرقام بس
+    const numeric = raw.replace(/[^\d]/g, '');
+    if (numeric) element.value = numeric;
+    else { params.delete(key); changed = true; }
+  });
+
+  // تنظيف الرابط علشان لو اتبعت لحد تاني ما يفضلش فيه قيمة مش شغالة
+  if (changed) {
+    const query = params.toString();
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`
+    );
+  }
+}
+
 async function loadProfileFilterOptions() {
+  const nationalityFilter = document.getElementById('fNat');
+  const cityFilter = document.getElementById('fCity');
+  const errorBox = document.getElementById('fpOptionsError');
+
   try {
     const options = await apiFetch('/api/form-options');
     const optionLists = [
@@ -2030,27 +2139,26 @@ async function loadProfileFilterOptions() {
     const nationalities = viewingGender === 'male'
       ? options.maleNationalities
       : options.femaleNationalities;
-    replaceFilterOptions(document.getElementById('fNat'), nationalities);
 
-    const cityFilter = document.getElementById('fCity');
-    if (cityFilter && cityFilter.tagName !== 'SELECT') {
-      const selectedCity = cityFilter.value.trim();
-      const citySelect = document.createElement('select');
-      citySelect.id = 'fCity';
-      citySelect.addEventListener('change', applyFilters);
-      cityFilter.replaceWith(citySelect);
-      replaceFilterOptions(citySelect, options.cities, selectedCity);
-    } else {
-      replaceFilterOptions(cityFilter, options.cities);
-    }
+    replaceFilterOptions(nationalityFilter, nationalities);
+    replaceFilterOptions(cityFilter, options.cities);
 
     femaleHijabOptions = options.femaleHijab;
     replaceFilterOptions(document.getElementById('fHijab'), femaleHijabOptions);
+
+    [nationalityFilter, cityFilter].forEach(select => { if (select) select.disabled = false; });
+    if (errorBox) errorBox.classList.add('hidden');
+
+    applyFiltersFromUrl();   // فلاتر الرابط الأول، وبعدها فلترة واحدة
     applyFilters();
   } catch (error) {
     console.error('Failed to load profile filter options:', error);
+    // مسار الفشل: القايمة الثابتة في الـHTML بقت مطابقة للباك اند،
+    // فسايبينها زي ما هي بدل ما نستبدلها.
+    updateFilterBadge();
   }
 }
+
 
 function clearFilters() {
   document.querySelectorAll('#fpBody input, #fpBody select').forEach(el => el.value = '');
