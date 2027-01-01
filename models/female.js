@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const { sanitizeStringsPlugin } = require("../utils/sanitize");
+const { NATIONALITIES, CITIES } = require("../utils/formOptions");
 
 const femaleSchema = new mongoose.Schema({
 
@@ -22,7 +23,8 @@ const femaleSchema = new mongoose.Schema({
         },
         nationality: {
             type: String,
-            required: [true, "nationality is required"]
+            required: [true, "nationality is required"],
+            enum: { values: NATIONALITIES, message: 'الجنسية غير صالحة' }
         },
         weight: {
             type: Number,
@@ -98,7 +100,8 @@ const femaleSchema = new mongoose.Schema({
     // -------------------------------------------------------
     residence: {
         city: {
-            type: String
+            type: String,
+            enum: { values: CITIES, message: 'المدينة غير صالحة' }
         },
         currentPlaceOfResidence: {
             type: String

@@ -1,6 +1,7 @@
 
 const mongoose = require("mongoose");
 const { Schema } = mongoose;
+const { sanitizeStringsPlugin } = require("../utils/sanitize");
 
 const guestSchema = new Schema({
     ip: {
@@ -18,6 +19,8 @@ const guestSchema = new Schema({
         }
     }]
 });
+
+guestSchema.plugin(sanitizeStringsPlugin);
 
 const Guest = mongoose.model("Guest", guestSchema);
 

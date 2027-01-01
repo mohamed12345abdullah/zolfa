@@ -77,6 +77,7 @@ const requireDatabase = require("./middlewares/requireDatabase");
 const redactProfiles = require("./middlewares/redactProfiles");
 const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");
+const formOptionsRoutes = require("./routes/formOptionsRoutes");
 const externalServicesRoutes = require("./routes/externalServices.routes");
 const statisticsRouter=require("./routes/statRouter");
     
@@ -106,6 +107,7 @@ app.use(redactProfiles);
 // API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/form-options", formOptionsRoutes);
 app.use("/api/v1/external-services", externalServicesRoutes);
 app.use("/api/maleForms", require("./routes/male"));
 app.use("/api/femaleForms", require("./routes/female"));

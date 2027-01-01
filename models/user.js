@@ -1,6 +1,6 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
-const { sanitizeText } = require("../utils/sanitize");
+const { sanitizeStringsPlugin } = require("../utils/sanitize");
 
 
 
@@ -211,8 +211,7 @@ userSchema.methods.comparePassword = async function(candidatePassword) {
 
 
 
-// اسم المستخدم نص حر، فبينضف من أي HTML وقت الحفظ
-userSchema.path("name").set(sanitizeText);
+userSchema.plugin(sanitizeStringsPlugin);
 
 const User = mongoose.model("User", userSchema);
 

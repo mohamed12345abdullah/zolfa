@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { sanitizeStringsPlugin } = require("../utils/sanitize");
 
 const requestSchema = new mongoose.Schema({
     from:{
@@ -21,6 +22,7 @@ const requestSchema = new mongoose.Schema({
 }
 , { timestamps: true });
 
+requestSchema.plugin(sanitizeStringsPlugin);
 
 
 module.exports = mongoose.model('Request', requestSchema);

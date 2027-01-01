@@ -58,7 +58,9 @@
 
                 <div class="field-group">
                     <label for="nationality">الجنسية <span class="required">*</span></label>
-                    <input type="text" id="nationality" required placeholder="مثال: مصرية، سورية...">
+                    <select id="nationality" required>
+                        <option value="">— اختاري الجنسية —</option>
+                    </select>
                 </div>
 
                 <div class="field-group">
@@ -214,7 +216,9 @@
 
                 <div class="field-group">
                     <label for="city">المحافظة / المدينة</label>
-                    <input type="text" id="city" placeholder="مثال: القاهرة، أسيوط...">
+                    <select id="city">
+                        <option value="">— اختاري المدينة —</option>
+                    </select>
                 </div>
 
                 <div class="field-group">
@@ -626,6 +630,7 @@
     </form>
 </div>
 
+<script src="/js/form-options.js"></script>
 <script src="/js/female.js"></script>
 </body>
 </html>

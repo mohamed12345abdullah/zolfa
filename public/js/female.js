@@ -569,10 +569,23 @@ form.addEventListener("submit", async function (e) {
 // ============================================================
 // INIT
 // ============================================================
-buildStepDots();
-populateAgeOptions();
-restoreDraft();
-showStep(currentStep);
-handleMaritalStatus();
-handleEducation();
-handleIsWorking();
+const initializeForm = async () => {
+    try {
+        await window.ZolfaFormOptions.populateProfileFields();
+    } catch (error) {
+        console.error('Could not load form options:', error);
+        document.getElementById('nationality').disabled = true;
+        document.getElementById('city').disabled = true;
+        showAlert('تعذر تحميل خيارات الجنسية والمدينة. يرجى إعادة تحميل الصفحة.');
+    }
+
+    buildStepDots();
+    populateAgeOptions();
+    restoreDraft();
+    showStep(currentStep);
+    handleMaritalStatus();
+    handleEducation();
+    handleIsWorking();
+};
+
+initializeForm();

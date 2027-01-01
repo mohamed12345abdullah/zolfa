@@ -17,6 +17,7 @@ const ANY_TAG = /<\/?[a-z][^>]*>/gi;
 const LEFT_ANGLES = /[<>]/g;
 // محارف تحكم مش المفروض تظهر في نص
 const CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+const SENSITIVE_PATH = /password|token|secret|credential|private.?key/i;
 
 const sanitizeText = (value) => {
   if (typeof value !== "string") return value;
@@ -31,14 +32,24 @@ const sanitizeText = (value) => {
     .trim();
 };
 
-// بيلف على كل حقول النص في الـ schema (بما فيها الحقول المتداخلة زي
-// basicInfo.name و contactInfo.about) وبيحط دالة التنظيف كـ setter.
-// الـ setter بيشتغل مع create و save و كمان مع findByIdAndUpdate،
-// فأي مسار كتابة بيمر من الموديل بيتنضف تلقائي.
 const sanitizeStringsPlugin = (schema) => {
   schema.eachPath((path, type) => {
+    if (SENSITIVE_PATH.test(path)) return;
+
     if (type instanceof mongoose.Schema.Types.String) {
       type.set(sanitizeText);
+      return;
+    }
+
+    if (type instanceof mongoose.Schema.Types.Array) {
+      const elementType = type.caster || type.$embeddedSchemaType;
+      if (elementType instanceof mongoose.Schema.Types.String) {
+        elementType.set(sanitizeText);
+      }
+    }
+
+    if (type.schema) {
+      sanitizeStringsPlugin(type.schema);
     }
   });
 };
